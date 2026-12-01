@@ -2,20 +2,30 @@
 #include <stdexcept>
 
 Postac::Postac()
-    : nazwa("Bezimienny"), hp(100), maxHp(100) {}
+    : nazwa("Bezimienny"), idSprite("default"), hp(100), maxHp(100), poziom(1), exp(0), expDoAwansu(100) {}
 
-Postac::Postac(const std::string& n, int maksymalneHp)
-    : nazwa(n), hp(maksymalneHp), maxHp(maksymalneHp) {
+Postac::Postac(const std::string& n, const std::string& sprite, int maksymalneHp, int lvl)
+    : nazwa(n), idSprite(sprite), hp(maksymalneHp), maxHp(maksymalneHp), poziom(lvl), exp(0), expDoAwansu(lvl * 100) {
     if (nazwa.empty()) {
         throw std::invalid_argument("Nazwa postaci nie moze byc pusta");
     }
+    if (idSprite.empty()) {
+        throw std::invalid_argument("ID sprite nie moze byc puste");
+    }
     if (maxHp <= 0) {
         throw std::invalid_argument("Maksymalne HP musi byc dodatnie");
+    }
+    if (poziom <= 0) {
+        throw std::invalid_argument("Poziom musi byc dodatni");
     }
 }
 
 std::string Postac::getNazwa() const {
     return nazwa;
+}
+
+std::string Postac::getIdSprite() const {
+    return idSprite;
 }
 
 int Postac::getHp() const {
@@ -24,6 +34,18 @@ int Postac::getHp() const {
 
 int Postac::getMaxHp() const {
     return maxHp;
+}
+
+int Postac::getPoziom() const {
+    return poziom;
+}
+
+int Postac::getExp() const {
+    return exp;
+}
+
+int Postac::getExpDoAwansu() const {
+    return expDoAwansu;
 }
 
 bool Postac::czyZyje() const {
@@ -61,6 +83,21 @@ void Postac::utracProcentHp(int procent) {
     hp -= strata;
     if (hp < 0) {
         hp = 0;
+    }
+}
+
+void Postac::dodajExp(int punkty) {
+    if (punkty < 0) {
+        throw std::invalid_argument("EXP nie moze byc ujemny");
+    }
+    exp += punkty;
+    while (exp >= expDoAwansu) {
+        exp -= expDoAwansu;
+        poziom++;
+        expDoAwansu = poziom * 100;
+        maxHp += 15;
+        hp = maxHp;
+        awansujStatystyki();
     }
 }
 
