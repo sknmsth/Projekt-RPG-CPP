@@ -1,7 +1,7 @@
-# Kroniki Otchłani – Turowa Gra RPG (C++ / raylib)
+# Siedziba Zarazy – Turowa Gra RPG (C++ / raylib)
 
 Projekt zaliczeniowy z przedmiotu **Podstawy programowania obiektowego w C++**.  
-**Kroniki Otchłani** to okienkowa, turowa gra RPG w stylu pixel-art z systemem 3-osobowej drużyny, obozem przygotowawczym, 4 etapami z losowymi przeciwnikami i bossami, systemem awansów oraz stoperem speedrunowym (IGT).
+**Siedziba Zarazy** to okienkowa, turowa gra RPG w stylu pixel-art z systemem 3-osobowej drużyny, obozem przygotowawczym, 4 etapami z losowymi przeciwnikami i bossami, systemem awansów oraz stoperem speedrunowym (IGT).
 
 ---
 
@@ -21,7 +21,7 @@ Projekt zaliczeniowy z przedmiotu **Podstawy programowania obiektowego w C++**.
   3. **Zmiana bohatera** – przełączenie na innego żywego członka 3-osobowej drużyny.
   4. **Próba przegadania pokojowo** – przy sukcesie przeciwnik poddaje się bez dalszej walki; przy porażce cała drużyna traci **10% aktualnego HP**.
 - **System LVL i EXP skalowany od % obrażeń** – doświadczenie po walce jest dzielone pomiędzy bohaterów proporcjonalnie do ich wkładu w zadane obrażenia (przy czystej perswazji dzielone równo między żywych). Awans zwiększa maksymalne HP, leczy bohatera i polimorficznie podnosi statystyki danej klasy.
-- **4 etapy fabularne (8 typów zwykłych przeciwników + 4 bossów)** – losowo generowani wrogowie skalujący się do średniego poziomu drużyny (Mroczny Las -> Stara Krypta -> Skalna Twierdza -> Cytadela Otchłani).
+- **4 etapy fabularne (8 typów zwykłych przeciwników + 4 bossów)** – losowo generowani wrogowie skalujący się do średniego poziomu drużyny (Mroczny Las -> Stara Krypta -> Skalna Twierdza -> Siedziba Zarazy).
 - **Obóz przygotowawczy (pełny CRUD)** – dodawanie, usuwanie, zamiana, wyszukiwanie i zmiana nazw bohaterów, zarządzanie i ulepszanie ekwipunku oraz pełna regeneracja HP.
 - **Stoper speedrunowy (IGT)** – precyzyjny zegar (`std::chrono::steady_clock`) aktywny podczas walk i pauzowany na ekranach ładowania oraz w obozie.
 
@@ -50,8 +50,10 @@ Projekt-RPG-CPP/
 ├── assets/                   # Grafiki pixel-art (PNG z przezroczystym tłem i tła aren)
 ├── docs/
 │   └── uml.png               # Wyeksportowany schemat klas UML
+├── libs/raylib/              # (opcjonalnie) lokalna paczka raylib – poza repozytorium (.gitignore)
 ├── src/
 │   ├── main.cpp              # Punkt wejścia aplikacji i główny blok try/catch
+│   ├── Losowanie.h           # Wspólny generator liczb losowych (losujLiczbe)
 │   ├── Przedmiot.h / .cpp    # Klasa przedmiotu, enum Kategoria, operatory == i <<
 │   ├── Postac.h / .cpp       # Abstrakcyjna klasa bazowa, LVL/EXP, kara % HP, operator <<
 │   ├── KlasyBohaterow.h/.cpp # 7 klas pochodnych: Wojownik, Mag, Zlodziej, Kaplan, Lucznik, Gladiator, Bard
@@ -60,7 +62,9 @@ Projekt-RPG-CPP/
 │   ├── Walka.h / .cpp        # Silnik walki turowej (4 akcje) i rozdział EXP za % obrażeń
 │   ├── Timer.h / .cpp        # Stoper speedrunowy IGT na std::chrono::steady_clock
 │   └── GraGUI.h / .cpp       # Interfejs graficzny 2D w bibliotece raylib
+├── .gitattributes
 ├── .gitignore
+├── Makefile                  # Budowanie projektu (make / mingw32-make)
 └── README.md
 ```
 
@@ -74,6 +78,37 @@ Pełny diagram znajduje się w pliku [`docs/uml.png`](docs/uml.png) oraz poniże
 classDiagram
     direction TB
 
+    class Kategoria {
+        <<enumeration>>
+        MIKSTURA
+        ZYWNOSC
+        ZWOJ
+    }
+
+    class TypPrzeciwnika {
+        <<enumeration>>
+        GOBLIN
+        BANDYTA
+        SZKIELET
+        UPIOR
+        ORK
+        GOLEM
+        KULTYSTA
+        DEMON
+        BOSS_KROL_GOBLINOW
+        BOSS_NEKROMANTA
+        BOSS_WODZ_ORKOW
+        BOSS_PRADAWNY_SMOK
+    }
+
+    class StanWalki {
+        <<enumeration>>
+        W_TRAKCIE
+        WYGRANA_WALKA
+        WYGRANA_PERSWAZJA
+        PRZEGRANA
+    }
+
     class Przedmiot {
         -string nazwa
         -Kategoria kategoria
@@ -83,6 +118,9 @@ classDiagram
         +Przedmiot()
         +Przedmiot(n, kat, lecz, obr, il)
         +getNazwa() string
+        +getKategoria() Kategoria
+        +getLeczenie() int
+        +getObrazenia() int
         +getIlosc() int
         +setIlosc(nowaIlosc) void
         +setLeczenie(noweLeczenie) void
@@ -103,6 +141,11 @@ classDiagram
         +Postac()
         +Postac(n, sprite, maxHp, lvl)
         +~Postac()*
+        +getNazwa() string
+        +getHp() int
+        +getMaxHp() int
+        +getPoziom() int
+        +czyZyje() bool
         +ulecz(punkty) void
         +utracProcentHp(procent) void
         +dodajExp(punkty) void
@@ -122,6 +165,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Mag {
@@ -130,6 +175,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Zlodziej {
@@ -139,6 +186,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Kaplan {
@@ -147,6 +196,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Lucznik {
@@ -155,6 +206,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Gladiator {
@@ -163,6 +216,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Bard {
@@ -172,6 +227,8 @@ classDiagram
         +atakuj() int
         +mocPerswazji() int
         +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
     }
 
     class Przeciwnik {
@@ -182,6 +239,9 @@ classDiagram
         -bool boss
         +atakuj() int
         +mocPerswazji() int
+        +awansujStatystyki() void
+        +getNazwaKlasy() string
+        +wypisz(os) void
         +stworz(typ, poziom)$ Przeciwnik
         +generujLosowego(poziom, etap)$ Przeciwnik
         +generujBossa(etap, poziom)$ Przeciwnik
@@ -202,6 +262,8 @@ classDiagram
         +zmienAktywnego(indeks) void
         +karaZaPerswazje(procent) void
         +odpocznijWObozie() void
+        +czyKtosZyje() bool
+        +getSredniPoziom() int
     }
 
     class Walka {
@@ -249,6 +311,9 @@ classDiagram
     GraGUI "1" *-- "1" Timer
     GraGUI "1" *-- "0..1" Walka
     GraGUI "1" *-- "0..1" Przeciwnik
+    Przedmiot --> Kategoria
+    Przeciwnik --> TypPrzeciwnika
+    Walka --> StanWalki
 ```
 
 ---
@@ -264,14 +329,19 @@ classDiagram
    ```bash
    pacman -S mingw-w64-ucrt-x86_64-raylib
    ```
-2. Skompiluj i uruchom grę z głównego katalogu projektu:
+2. Skompiluj i uruchom grę z głównego katalogu projektu (przez `Makefile`):
+   ```bash
+   mingw32-make
+   ./gra.exe
+   ```
+   lub bezpośrednio kompilatorem:
    ```bash
    g++ -std=c++17 -Wall -Wextra src/*.cpp -lraylib -lopengl32 -lgdi32 -lwinmm -o gra.exe
    ./gra.exe
    ```
 
 ### Kompilacja z lokalną biblioteką (`libs/raylib/`)
-Jeżeli używasz ręcznie pobranej paczki `raylib` (`include/` i `lib/` umieszczone w `libs/raylib/`):
+Jeżeli używasz ręcznie pobranej paczki `raylib` (`include/` i `lib/` umieszczone w `libs/raylib/`), `Makefile` wykryje ją automatycznie (`mingw32-make`). Można też skompilować ręcznie:
 ```bash
 g++ -std=c++17 -Wall -Wextra -Ilibs/raylib/include src/*.cpp -Llibs/raylib/lib -lraylib -lopengl32 -lgdi32 -lwinmm -o gra.exe
 ./gra.exe
@@ -297,11 +367,11 @@ g++ -std=c++17 -Wall -Wextra -Ilibs/raylib/include src/*.cpp -Llibs/raylib/lib -
    > [PERSWAZJA] Perswazja nieudana! Cala druzyna traci 10% aktualnego HP.
    > [ZMIANA na aktywnego] Blad: Ten bohater jest juz aktywny na arenie
    ```
-5. **Ekran końcowy:** Po pokonaniu Pradawnego Smoka w Etapie 4 (lub porażce drużyny) wyświetlany jest końcowy stan bohaterów oraz wynik czasowy speedrunu (IGT), np. `02:41.37`.
+5. **Ekran końcowy:** Po pokonaniu Slavemente Wesolkova, bossa Etapu 4 (lub porażce drużyny) wyświetlany jest końcowy stan bohaterów oraz wynik czasowy speedrunu (IGT), np. `02:41.37`.
 
 ---
 
 ## Autorzy i podziękowania (Credits)
 
 - **Projekt, architektura i kod (C++ / raylib):** [sknmsth (GitHub)](https://github.com/sknmsth)
-- **Grafika pixel-art bohaterów:** [@izode3 (Twitter / X)](https://x.com/izode3)
+- **Grafika pixel-art bohaterów:** [@izode3 (Twitter / X)](https://x.com/izode3)
