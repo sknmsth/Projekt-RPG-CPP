@@ -72,13 +72,13 @@ Przeciwnik Przeciwnik::stworz(TypPrzeciwnika typ, int poziomDruzyny) {
         case TypPrzeciwnika::DEMON:
             return Przeciwnik("Demon", "demon", typ, 140 + skala * 28, lvl, 32 + skala * 7, 80 + skala * 9, 165 + skala * 42, false);
         case TypPrzeciwnika::BOSS_KROL_GOBLINOW:
-            return Przeciwnik("Krol Goblinow", "boss_krol_goblinow", typ, 190 + skala * 35, lvl + 1, 24 + skala * 5, 65 + skala * 8, 220 + skala * 50, true);
+            return Przeciwnik("LOSKA", "boss_krol_goblinow", typ, 190 + skala * 35, lvl + 1, 24 + skala * 5, 65 + skala * 8, 220 + skala * 50, true);
         case TypPrzeciwnika::BOSS_NEKROMANTA:
-            return Przeciwnik("Nekromanta", "boss_nekromanta", typ, 230 + skala * 40, lvl + 1, 30 + skala * 6, 80 + skala * 9, 280 + skala * 60, true);
-        case TypPrzeciwnika::BOSS_WODZ_ORKOW:
-            return Przeciwnik("Wodz Orkow", "boss_wodz_orkow", typ, 290 + skala * 45, lvl + 1, 36 + skala * 7, 90 + skala * 10, 350 + skala * 70, true);
+            return Przeciwnik("Ojciec Krzychu", "boss_nekromanta", typ, 230 + skala * 40, lvl + 1, 30 + skala * 6, 80 + skala * 9, 280 + skala * 60, true);
         case TypPrzeciwnika::BOSS_PRADAWNY_SMOK:
-            return Przeciwnik("Pradawny Smok", "boss_pradawny_smok", typ, 380 + skala * 55, lvl + 2, 44 + skala * 8, 110 + skala * 12, 500 + skala * 90, true);
+            return Przeciwnik("Jakub Pieniadz", "boss_pradawny_smok", typ, 290 + skala * 45, lvl + 1, 36 + skala * 7, 90 + skala * 10, 350 + skala * 70, true);
+        case TypPrzeciwnika::BOSS_WODZ_ORKOW:
+            return Przeciwnik("Slavemente Wesolkov", "boss_wodz_orkow", typ, 380 + skala * 55, lvl + 2, 44 + skala * 8, 110 + skala * 12, 500 + skala * 90, true);
     }
     throw std::invalid_argument("Nieznany typ przeciwnika");
 }
@@ -109,8 +109,8 @@ Przeciwnik Przeciwnik::generujBossa(int numerEtapu, int poziomDruzyny) {
     switch (numerEtapu) {
         case 1: return stworz(TypPrzeciwnika::BOSS_KROL_GOBLINOW, poziomDruzyny);
         case 2: return stworz(TypPrzeciwnika::BOSS_NEKROMANTA, poziomDruzyny);
-        case 3: return stworz(TypPrzeciwnika::BOSS_WODZ_ORKOW, poziomDruzyny);
-        case 4: return stworz(TypPrzeciwnika::BOSS_PRADAWNY_SMOK, poziomDruzyny);
+        case 3: return stworz(TypPrzeciwnika::BOSS_PRADAWNY_SMOK, poziomDruzyny);
+        case 4: return stworz(TypPrzeciwnika::BOSS_WODZ_ORKOW, poziomDruzyny);
         default:
             throw std::invalid_argument("Numer etapu bossa musi byc z zakresu 1-4");
     }

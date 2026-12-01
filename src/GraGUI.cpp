@@ -194,10 +194,10 @@ void GraGUI::rysujSpriteLubPlaceholder(const std::string& id, Rectangle obszar, 
 
 std::string GraGUI::opisEtapu(int etap) const {
     switch (etap) {
-        case 1: return "ETAP 1: MROCZNY LAS - Pokonaj gobliny i Krola Goblinow. Wskazowka: Bard i Kaplan swietnie negocjuja!";
-        case 2: return "ETAP 2: STARA KRYPTA - Ozywiency i Nekromanta czekaja w mroku. Zlodziej potrafi unikac ciosow!";
-        case 3: return "ETAP 3: SKALNA TWIERDZA - Orki i golemy bronia wejscia do Wodza Orkow. Gladiator bije mocniej na niskim HP!";
-        case 4: return "ETAP 4: CYTADELA OTCHLANI - Ostatnia prosta przed Pradawnym Smokiem. Uzyj wszystkich zasobow!";
+        case 1: return "ETAP 1: MROCZNY LAS - Przedrzyj sie przez zasadzki i pokonaj Krola Goblinow LOSKE. Wskazowka: Bard i Kaplan swietnie negocjuja!";
+        case 2: return "ETAP 2: STARA KRYPTA - W mrocznych katakumbach rzadzi Nekromanta Ojciec Krzychu. Zlodziej potrafi unikac ciosow!";
+        case 3: return "ETAP 3: SKALNA TWIERDZA - Gorskich szczytow strzeze Pradawny Smok Jakub Pieniadz. Gladiator bije mocniej na niskim HP!";
+        case 4: return "ETAP 4: SIEDZIBA ZARAZY - Czas na finalowe starcie z Krolem Orkow Slavemente Wesolkovem! Uzyj wszystkich zasobow!";
         default: return "Przygotowanie do wyprawy...";
     }
 }
@@ -226,14 +226,15 @@ void GraGUI::aktualizujIRysujMenu() {
     ClearBackground(Color{18, 18, 28, 255});
     DrawRectangleLinesEx(Rectangle{30, 30, 1220, 660}, 4.0f, Color{200, 175, 110, 255});
 
-    const char* tytul = "KRONIKI OTCHLANI - TUROWE RPG";
+    const char* tytul = "SIEDZIBA ZARAZY - TUROWE RPG";
     int szerTytulu = MeasureText(tytul, 44);
-    DrawText(tytul, (1280 - szerTytulu) / 2, 110, 44, Color{240, 210, 120, 255});
+    DrawText(tytul, (1280 - szerTytulu) / 2, 105, 44, Color{240, 210, 120, 255});
 
-    std::string fabula = "Pradawny Smok przebudzil sie w Cytadeli Otchlani i skazil 4 krainy. "
-                         "Zbierz 3-osobowa druzyne z 7 klas bohaterow, walcz turowo lub przegadaj wrogow pokojowo "
-                         "i pobij rekord czasu na speedrunowym stoperze!";
-    rysujTekstZawijany(fabula, 180, 220, 920, 24, Color{220, 220, 230, 255});
+    std::string fabula = "Krol Orkow Slavemente Wesolkov zasylal kraine z Siedziby Zarazy, a drogi do jego twierdzy "
+                         "strzega jego najgrozniejsi sojusznicy: Krol Goblinow LOSKA, Nekromanta Ojciec Krzychu "
+                         "oraz Pradawny Smok Jakub Pieniadz. Zbierz 3-osobowa druzyne, walcz lub negocjuj pokojowo "
+                         "i pokonaj zaraze w jak najlepszym czasie speedrunu!";
+    rysujTekstZawijany(fabula, 170, 205, 940, 23, Color{220, 220, 230, 255});
 
     const char* autorTxt = "Projekt i kod: https://github.com/sknmsth";
     int szerAutor = MeasureText(autorTxt, 20);
@@ -714,9 +715,9 @@ void GraGUI::aktualizujIRysujKoniec() {
     ClearBackground(wygranaGra ? Color{18, 36, 24, 255} : Color{38, 16, 20, 255});
     DrawRectangleLinesEx(Rectangle{50, 50, 1180, 620}, 4.0f, wygranaGra ? GOLD : RED);
 
-    const char* tytul = wygranaGra ? "ZWYCIESTWO! PRADAWNY SMOK POKONANY!" : "PORAZKA! DRUZYNA POLEGLA";
-    int szer = MeasureText(tytul, 42);
-    DrawText(tytul, (1280 - szer) / 2, 110, 42, wygranaGra ? GOLD : Color{255, 110, 110, 255});
+    const char* tytul = wygranaGra ? "ZWYCIESTWO! SLAVEMENTE WESOLKOV POKONANY!" : "PORAZKA! DRUZYNA POLEGLA";
+    int szer = MeasureText(tytul, 38);
+    DrawText(tytul, (1280 - szer) / 2, 110, 38, wygranaGra ? GOLD : Color{255, 110, 110, 255});
 
     std::string czasTxt = "CZAS SPEEDRUNU (IGT): " + timer.getSformatowanyCzas();
     int szerCzasu = MeasureText(czasTxt.c_str(), 32);
@@ -744,7 +745,7 @@ void GraGUI::aktualizujIRysujKoniec() {
 }
 
 void GraGUI::uruchom() {
-    InitWindow(1280, 720, "Kroniki Otchlani - RPG");
+    InitWindow(1280, 720, "Siedziba Zarazy - RPG");
     SetTargetFPS(60);
     wczytajWszystkieTekstury();
 
