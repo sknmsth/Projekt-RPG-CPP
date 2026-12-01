@@ -15,7 +15,8 @@ GraGUI::GraGUI()
       wybranyPrzedmiotOboz(0),
       czasLoading(0.0f),
       maxCzasLoading(2.0f),
-      wygranaGra(false) {}
+      wygranaGra(false),
+      zamknijGre(false) {}
 
 void GraGUI::wczytajTeksture(const std::string& id) {
     std::string sciezka = "assets/" + id + ".png";
@@ -250,7 +251,7 @@ void GraGUI::aktualizujIRysujMenu() {
     }
 
     if (rysujPrzycisk(Rectangle{490, 515, 300, 60}, "WYJSCIE", Color{120, 40, 45, 255}, Color{160, 55, 60, 255}, 22)) {
-        CloseWindow();
+        zamknijGre = true;   // okno zamyka sie dopiero po wyjsciu z petli w uruchom()
     }
 }
 
@@ -746,32 +747,40 @@ void GraGUI::aktualizujIRysujKoniec() {
 
 void GraGUI::uruchom() {
     InitWindow(1280, 720, "Siedziba Zarazy - RPG");
+    SetExitKey(KEY_NULL);   // ESC nie zamyka juz gry w trakcie walki
     SetTargetFPS(60);
     wczytajWszystkieTekstury();
 
-    while (!WindowShouldClose()) {
-        BeginDrawing();
-        switch (ekran) {
-            case EkranGry::MENU_GLOWNE:
-                aktualizujIRysujMenu();
-                break;
-            case EkranGry::WYBOR_DRUZYNY:
-                aktualizujIRysujWyborDruzyny();
-                break;
-            case EkranGry::OBOZ:
-                aktualizujIRysujOboz();
-                break;
-            case EkranGry::LOADING:
-                aktualizujIRysujLoading();
-                break;
-            case EkranGry::WALKA:
-                aktualizujIRysujWalke();
-                break;
-            case EkranGry::KONIEC:
-                aktualizujIRysujKoniec();
-                break;
+    try {
+        while (!WindowShouldClose() && !zamknijGre) {
+            BeginDrawing();
+            switch (ekran) {
+                case EkranGry::MENU_GLOWNE:
+                    aktualizujIRysujMenu();
+                    break;
+                case EkranGry::WYBOR_DRUZYNY:
+                    aktualizujIRysujWyborDruzyny();
+                    break;
+                case EkranGry::OBOZ:
+                    aktualizujIRysujOboz();
+                    break;
+                case EkranGry::LOADING:
+                    aktualizujIRysujLoading();
+                    break;
+                case EkranGry::WALKA:
+                    aktualizujIRysujWalke();
+                    break;
+                case EkranGry::KONIEC:
+                    aktualizujIRysujKoniec();
+                    break;
+            }
+            EndDrawing();
         }
-        EndDrawing();
+    } catch (...) {
+        // wyjatek w srodku klatki: posprzataj zasoby raylib i przekaz wyjatek do main()
+        zwolnijTekstury();
+        CloseWindow();
+        throw;
     }
 
     zwolnijTekstury();

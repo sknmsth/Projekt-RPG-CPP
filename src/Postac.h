@@ -14,8 +14,8 @@ class Postac {
         Postac(const std::string& n, const std::string& sprite, int maksymalneHp, int lvl = 1);
         virtual ~Postac() = default;
 
-        std::string getNazwa() const;
-        std::string getIdSprite() const;
+        const std::string& getNazwa() const;
+        const std::string& getIdSprite() const;
         int getHp() const;
         int getMaxHp() const;
         int getPoziom() const;

@@ -1,13 +1,7 @@
 #include "Walka.h"
 #include <stdexcept>
-#include <random>
+#include "Losowanie.h"
 #include <sstream>
-
-static int losujRzutPerswazji(int minVal, int maxVal) {
-    static std::mt19937 gen(std::random_device{}());
-    std::uniform_int_distribution<int> dist(minVal, maxVal);
-    return dist(gen);
-}
 
 Walka::Walka(Druzyna& d, Przeciwnik& p)
     : druzyna(d), przeciwnik(p), zadaneObrazenia(d.getLiczbaBohaterow(), 0),
@@ -230,7 +224,7 @@ std::string Walka::akcjaPrzegadaj() {
     }
 
     Postac& aktywny = druzyna.getAktywnyBohater();
-    int rzut = losujRzutPerswazji(0, 15);
+    int rzut = losujLiczbe(0, 15);
     int moc = aktywny.mocPerswazji() + rzut;
     numerTury++;
 

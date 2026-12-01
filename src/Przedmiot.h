@@ -18,7 +18,7 @@ class Przedmiot {
         Przedmiot();
         Przedmiot(const std::string& n, Kategoria kat, int lecz, int obr, int ilo);
 
-        std::string getNazwa() const;
+        const std::string& getNazwa() const;
         Kategoria getKategoria() const;
         int getLeczenie() const;
         int getObrazenia() const;

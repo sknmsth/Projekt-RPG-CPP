@@ -1,12 +1,6 @@
 #include "KlasyBohaterow.h"
 #include <stdexcept>
-#include <random>
-
-static int losujZakres(int minVal, int maxVal) {
-    static std::mt19937 gen(std::random_device{}());
-    std::uniform_int_distribution<int> dist(minVal, maxVal);
-    return dist(gen);
-}
+#include "Losowanie.h"
 
 Wojownik::Wojownik()
     : Postac("Wojownik", "wojownik", 130), sila(16), pancerz(6) {}
@@ -99,7 +93,7 @@ void Zlodziej::otrzymajObrazenia(int obrazenia) {
     if (szansaUniku > 45) {
         szansaUniku = 45;
     }
-    if (losujZakres(1, 100) <= szansaUniku) {
+    if (losujLiczbe(1, 100) <= szansaUniku) {
         return;
     }
     Postac::otrzymajObrazenia(obrazenia);
@@ -111,7 +105,7 @@ int Zlodziej::atakuj() const {
     if (szansaKryt > 60) {
         szansaKryt = 60;
     }
-    if (losujZakres(1, 100) <= szansaKryt) {
+    if (losujLiczbe(1, 100) <= szansaKryt) {
         return (bazowe * 3) / 2;
     }
     return bazowe;
@@ -241,7 +235,7 @@ void Bard::otrzymajObrazenia(int obrazenia) {
     if (szansaUniku > 30) {
         szansaUniku = 30;
     }
-    if (losujZakres(1, 100) <= szansaUniku) {
+    if (losujLiczbe(1, 100) <= szansaUniku) {
         return;
     }
     Postac::otrzymajObrazenia(obrazenia);

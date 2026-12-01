@@ -42,6 +42,7 @@ class GraGUI {
         float czasLoading;
         float maxCzasLoading;
         bool wygranaGra;
+        bool zamknijGre;
 
         std::string tekstLoading;
         std::string logWalki;

@@ -20,11 +20,11 @@ Postac::Postac(const std::string& n, const std::string& sprite, int maksymalneHp
     }
 }
 
-std::string Postac::getNazwa() const {
+const std::string& Postac::getNazwa() const {
     return nazwa;
 }
 
-std::string Postac::getIdSprite() const {
+const std::string& Postac::getIdSprite() const {
     return idSprite;
 }
 
@@ -96,7 +96,9 @@ void Postac::dodajExp(int punkty) {
         poziom++;
         expDoAwansu = poziom * 100;
         maxHp += 15;
-        hp = maxHp;
+        if (czyZyje()) {
+            hp = maxHp;   // pelne leczenie tylko dla zywych - poleglego awans nie wskrzesza
+        }
         awansujStatystyki();
     }
 }

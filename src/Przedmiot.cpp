@@ -20,7 +20,7 @@ Przedmiot::Przedmiot(const std::string& n, Kategoria kat, int lecz, int obr, int
     }
 }
 
-std::string Przedmiot::getNazwa() const {
+const std::string& Przedmiot::getNazwa() const {
     return nazwa;
 }
 

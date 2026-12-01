@@ -1,13 +1,7 @@
 #include "Przeciwnik.h"
 #include <stdexcept>
-#include <random>
+#include "Losowanie.h"
 #include <vector>
-
-static int losujIndeks(int minVal, int maxVal) {
-    static std::mt19937 gen(std::random_device{}());
-    std::uniform_int_distribution<int> dist(minVal, maxVal);
-    return dist(gen);
-}
 
 Przeciwnik::Przeciwnik()
     : Postac("Goblin", "goblin", 60, 1), typ(TypPrzeciwnika::GOBLIN),
@@ -101,7 +95,7 @@ Przeciwnik Przeciwnik::generujLosowego(int poziomDruzyny, int etap) {
             TypPrzeciwnika::KULTYSTA, TypPrzeciwnika::DEMON
         };
     }
-    int idx = losujIndeks(0, static_cast<int>(pula.size()) - 1);
+    int idx = losujLiczbe(0, static_cast<int>(pula.size()) - 1);
     return stworz(pula[idx], poziomDruzyny);
 }
 

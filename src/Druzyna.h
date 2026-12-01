@@ -13,7 +13,7 @@ class Druzyna {
         size_t aktywnyIndeks;
 
     public:
-        static const size_t MAX_ROZMIAR = 3;
+        static constexpr size_t MAX_ROZMIAR = 3;
 
         Druzyna();
         Druzyna(const std::string& nazwaDruzyny);

@@ -104,8 +104,12 @@ void Druzyna::usunBohatera(size_t indeks) {
         throw std::out_of_range("Niepoprawny indeks bohatera do usuniecia");
     }
     bohaterowie.erase(bohaterowie.begin() + static_cast<std::ptrdiff_t>(indeks));
-    if (bohaterowie.empty() || aktywnyIndeks >= bohaterowie.size()) {
+    if (bohaterowie.empty()) {
         aktywnyIndeks = 0;
+    } else if (indeks < aktywnyIndeks) {
+        --aktywnyIndeks;   // usunieto kogos przed aktywnym - aktywny przesunal sie w lewo
+    } else if (aktywnyIndeks >= bohaterowie.size()) {
+        aktywnyIndeks = 0; // usunieto ostatniego, ktory byl aktywny
     }
 }
 
