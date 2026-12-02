@@ -1,6 +1,19 @@
 #pragma once
 #include <string>
 #include <ostream>
+#include <vector>
+
+struct Umiejetnosc {
+    std::string nazwa;
+    int wymaganyPoziom;
+    std::string opis;
+};
+
+struct WynikAtaku {
+    int obrazenia;
+    int leczenie;
+    std::string nazwaAtaku;
+};
 
 class Postac {
     protected:
@@ -14,8 +27,8 @@ class Postac {
         Postac(const std::string& n, const std::string& sprite, int maksymalneHp, int lvl = 1);
         virtual ~Postac() = default;
 
-        const std::string& getNazwa() const;
-        const std::string& getIdSprite() const;
+        std::string getNazwa() const;
+        std::string getIdSprite() const;
         int getHp() const;
         int getMaxHp() const;
         int getPoziom() const;
@@ -30,6 +43,8 @@ class Postac {
 
         virtual void otrzymajObrazenia(int obrazenia);
         virtual int atakuj() const = 0;
+        virtual std::vector<Umiejetnosc> getUmiejetnosci() const;
+        virtual WynikAtaku uzyjUmiejetnosci(size_t indeks) const;
         virtual int mocPerswazji() const = 0;
         virtual void awansujStatystyki() = 0;
         virtual std::string getNazwaKlasy() const = 0;

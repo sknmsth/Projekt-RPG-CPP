@@ -1,7 +1,13 @@
 #include "Walka.h"
 #include <stdexcept>
-#include "Losowanie.h"
+#include <random>
 #include <sstream>
+
+static int losujRzutPerswazji(int minVal, int maxVal) {
+    static std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<int> dist(minVal, maxVal);
+    return dist(gen);
+}
 
 Walka::Walka(Druzyna& d, Przeciwnik& p)
     : druzyna(d), przeciwnik(p), zadaneObrazenia(d.getLiczbaBohaterow(), 0),
@@ -20,21 +26,10 @@ Walka::Walka(Druzyna& d, Przeciwnik& p)
     }
 }
 
-StanWalki Walka::getStan() const {
-    return stan;
-}
-
-bool Walka::czyZakonczona() const {
-    return stan != StanWalki::W_TRAKCIE;
-}
-
-int Walka::getNumerTury() const {
-    return numerTury;
-}
-
-const Przeciwnik& Walka::getPrzeciwnik() const {
-    return przeciwnik;
-}
+StanWalki Walka::getStan() const { return stan; }
+bool Walka::czyZakonczona() const { return stan != StanWalki::W_TRAKCIE; }
+int Walka::getNumerTury() const { return numerTury; }
+const Przeciwnik& Walka::getPrzeciwnik() const { return przeciwnik; }
 
 int Walka::getZadaneObrazenia(size_t indeksBohatera) const {
     if (indeksBohatera >= zadaneObrazenia.size()) {
@@ -137,7 +132,7 @@ std::string Walka::rozdzielExp() {
     return log.str();
 }
 
-std::string Walka::akcjaAtak() {
+std::string Walka::akcjaAtak(size_t indeksUmiejetnosci) {
     if (czyZakonczona()) {
         throw std::runtime_error("Walka juz sie zakonczyla");
     }
@@ -146,13 +141,23 @@ std::string Walka::akcjaAtak() {
     size_t idx = druzyna.getAktywnyIndeks();
     Postac& aktywny = druzyna.getAktywnyBohater();
 
-    int moc = aktywny.atakuj();
+    WynikAtaku wynik = aktywny.uzyjUmiejetnosci(indeksUmiejetnosci);
     int hpPrzed = przeciwnik.getHp();
-    przeciwnik.otrzymajObrazenia(moc);
+    przeciwnik.otrzymajObrazenia(wynik.obrazenia);
     int faktyczne = hpPrzed - przeciwnik.getHp();
     zadaneObrazenia[idx] += faktyczne;
 
-    log << aktywny.getNazwa() << " atakuje i zadaje " << faktyczne << " obrazen!";
+    log << aktywny.getNazwa() << " uzywa " << wynik.nazwaAtaku << " i zadaje " << faktyczne << " obr.";
+
+    if (wynik.leczenie > 0) {
+        int hpBohPrzed = aktywny.getHp();
+        aktywny.ulecz(wynik.leczenie);
+        int uleczono = aktywny.getHp() - hpBohPrzed;
+        if (uleczono > 0) {
+            log << " (+ " << uleczono << " HP)";
+        }
+    }
+    log << "!";
     numerTury++;
 
     if (!przeciwnik.czyZyje()) {
@@ -170,15 +175,14 @@ std::string Walka::akcjaUzyjPrzedmiotu(size_t indeksPrzedmiotu) {
         throw std::runtime_error("Walka juz sie zakonczyla");
     }
 
-    std::ostringstream log;
     size_t idx = druzyna.getAktywnyIndeks();
     Postac& aktywny = druzyna.getAktywnyBohater();
-
-    const Przedmiot& wybrany = druzyna.getPrzedmiot(indeksPrzedmiotu);
-    if (wybrany.getObrazenia() == 0 && wybrany.getLeczenie() > 0 && aktywny.getHp() >= aktywny.getMaxHp()) {
-        throw std::runtime_error(aktywny.getNazwa() + " ma pelne zdrowie - przedmiot nie zostal zuzyty");
+    const Przedmiot& podglad = druzyna.getPrzedmiot(indeksPrzedmiotu);
+    if (podglad.getLeczenie() > 0 && podglad.getObrazenia() == 0 && aktywny.getHp() >= aktywny.getMaxHp()) {
+        throw std::runtime_error(aktywny.getNazwa() + " ma juz pelne zdrowie");
     }
 
+    std::ostringstream log;
     Przedmiot uzyty = druzyna.zuzyjPrzedmiot(indeksPrzedmiotu);
 
     log << aktywny.getNazwa() << " uzywa " << uzyty.getNazwa() << ".";
@@ -230,7 +234,7 @@ std::string Walka::akcjaPrzegadaj() {
     }
 
     Postac& aktywny = druzyna.getAktywnyBohater();
-    int rzut = losujLiczbe(0, 15);
+    int rzut = losujRzutPerswazji(0, 15);
     int moc = aktywny.mocPerswazji() + rzut;
     numerTury++;
 

@@ -14,6 +14,8 @@ class Wojownik : public Postac {
 
         void otrzymajObrazenia(int obrazenia) override;
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;
@@ -32,6 +34,8 @@ class Mag : public Postac {
         int getInteligencja() const;
 
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;
@@ -51,6 +55,8 @@ class Zlodziej : public Postac {
 
         void otrzymajObrazenia(int obrazenia) override;
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;
@@ -69,6 +75,8 @@ class Kaplan : public Postac {
         int getInteligencja() const;
 
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;
@@ -87,6 +95,8 @@ class Lucznik : public Postac {
         int getZrecznosc() const;
 
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;
@@ -105,6 +115,8 @@ class Gladiator : public Postac {
         int getFuria() const;
 
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;
@@ -124,6 +136,8 @@ class Bard : public Postac {
 
         void otrzymajObrazenia(int obrazenia) override;
         int atakuj() const override;
+        std::vector<Umiejetnosc> getUmiejetnosci() const override;
+        WynikAtaku uzyjUmiejetnosci(size_t indeks) const override;
         int mocPerswazji() const override;
         void awansujStatystyki() override;
         std::string getNazwaKlasy() const override;

@@ -1,6 +1,21 @@
 #include "KlasyBohaterow.h"
 #include <stdexcept>
-#include "Losowanie.h"
+#include <random>
+
+static int losujZakres(int minVal, int maxVal) {
+    static std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<int> dist(minVal, maxVal);
+    return dist(gen);
+}
+
+static void sprawdzOdblokowanie(size_t indeks, int poziom, const std::vector<Umiejetnosc>& lista) {
+    if (indeks >= lista.size()) {
+        throw std::out_of_range("Niepoprawny indeks umiejetnosci");
+    }
+    if (poziom < lista[indeks].wymaganyPoziom) {
+        throw std::runtime_error("Wymagany poziom " + std::to_string(lista[indeks].wymaganyPoziom) + " dla: " + lista[indeks].nazwa);
+    }
+}
 
 Wojownik::Wojownik()
     : Postac("Wojownik", "wojownik", 130), sila(16), pancerz(6) {}
@@ -30,6 +45,27 @@ void Wojownik::otrzymajObrazenia(int obrazenia) {
 }
 
 int Wojownik::atakuj() const { return sila * 2; }
+
+std::vector<Umiejetnosc> Wojownik::getUmiejetnosci() const {
+    return {
+        {"Ciecie Mieczem", 1, "DMG"},
+        {"Uderzenie Tarcza", 2, "DMG + Leczenie"},
+        {"Potezny Zamach", 3, "Wielki DMG"}
+    };
+}
+
+WynikAtaku Wojownik::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {sila + pancerz * 2, pancerz * 2, lista[1].nazwa};
+    }
+    return {sila * 3, 0, lista[2].nazwa};
+}
+
 int Wojownik::mocPerswazji() const { return 8 + poziom * 2; }
 
 void Wojownik::awansujStatystyki() {
@@ -58,6 +94,27 @@ int Mag::getMoc() const { return moc; }
 int Mag::getInteligencja() const { return inteligencja; }
 
 int Mag::atakuj() const { return moc * 2 + inteligencja / 2; }
+
+std::vector<Umiejetnosc> Mag::getUmiejetnosci() const {
+    return {
+        {"Magiczny Pocisk", 1, "DMG"},
+        {"Wyssanie Many", 2, "DMG + Leczenie"},
+        {"Kula Ognia", 3, "Wielki DMG"}
+    };
+}
+
+WynikAtaku Mag::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {moc + inteligencja, inteligencja, lista[1].nazwa};
+    }
+    return {moc * 3 + inteligencja, 0, lista[2].nazwa};
+}
+
 int Mag::mocPerswazji() const { return inteligencja * 2; }
 
 void Mag::awansujStatystyki() {
@@ -93,7 +150,7 @@ void Zlodziej::otrzymajObrazenia(int obrazenia) {
     if (szansaUniku > 45) {
         szansaUniku = 45;
     }
-    if (losujLiczbe(1, 100) <= szansaUniku) {
+    if (losujZakres(1, 100) <= szansaUniku) {
         return;
     }
     Postac::otrzymajObrazenia(obrazenia);
@@ -105,10 +162,34 @@ int Zlodziej::atakuj() const {
     if (szansaKryt > 60) {
         szansaKryt = 60;
     }
-    if (losujLiczbe(1, 100) <= szansaKryt) {
+    if (losujZakres(1, 100) <= szansaKryt) {
         return (bazowe * 3) / 2;
     }
     return bazowe;
+}
+
+std::vector<Umiejetnosc> Zlodziej::getUmiejetnosci() const {
+    return {
+        {"Szybkie Pchniecie", 1, "DMG + Szansa Kryt"},
+        {"Zatrute Ostrze", 2, "Pewny wysoki DMG"},
+        {"Cios w Plecy", 3, "Krytyczny DMG"}
+    };
+}
+
+WynikAtaku Zlodziej::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {zrecznosc * 2 + szczescie, 0, lista[1].nazwa};
+    }
+    int bazowe = zrecznosc * 3 + szczescie;
+    if (losujZakres(1, 100) <= 70) {
+        return {(bazowe * 3) / 2, 0, lista[2].nazwa};
+    }
+    return {bazowe, 0, lista[2].nazwa};
 }
 
 int Zlodziej::mocPerswazji() const { return zrecznosc + szczescie; }
@@ -139,6 +220,27 @@ int Kaplan::getWiara() const { return wiara; }
 int Kaplan::getInteligencja() const { return inteligencja; }
 
 int Kaplan::atakuj() const { return wiara + inteligencja; }
+
+std::vector<Umiejetnosc> Kaplan::getUmiejetnosci() const {
+    return {
+        {"Uderzenie Laska", 1, "DMG"},
+        {"Swiete Leczenie", 2, "Leczenie + DMG"},
+        {"Gniew Niebios", 3, "Wielki DMG + HP"}
+    };
+}
+
+WynikAtaku Kaplan::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {wiara, wiara * 2 + inteligencja, lista[1].nazwa};
+    }
+    return {wiara * 2 + inteligencja * 2, wiara, lista[2].nazwa};
+}
+
 int Kaplan::mocPerswazji() const { return wiara * 2 + inteligencja; }
 
 void Kaplan::awansujStatystyki() {
@@ -167,6 +269,27 @@ int Lucznik::getSprawnosc() const { return sprawnosc; }
 int Lucznik::getZrecznosc() const { return zrecznosc; }
 
 int Lucznik::atakuj() const { return sprawnosc + zrecznosc + 6; }
+
+std::vector<Umiejetnosc> Lucznik::getUmiejetnosci() const {
+    return {
+        {"Celny Strzal", 1, "DMG"},
+        {"Podwojna Strzala", 2, "Wysoki DMG"},
+        {"Deszcz Strzal", 3, "Wielki DMG"}
+    };
+}
+
+WynikAtaku Lucznik::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {((sprawnosc + zrecznosc) * 3) / 2, 0, lista[1].nazwa};
+    }
+    return {(sprawnosc + zrecznosc) * 2 + 10, 0, lista[2].nazwa};
+}
+
 int Lucznik::mocPerswazji() const { return sprawnosc + zrecznosc / 2; }
 
 void Lucznik::awansujStatystyki() {
@@ -198,6 +321,26 @@ int Gladiator::atakuj() const {
     int brakujaceProcent = ((maxHp - hp) * 100) / maxHp;
     int bonusFurii = (furia * brakujaceProcent) / 50;
     return sila * 2 + bonusFurii;
+}
+
+std::vector<Umiejetnosc> Gladiator::getUmiejetnosci() const {
+    return {
+        {"Cios Areny", 1, "DMG + Furia"},
+        {"Krwawy Szal", 2, "DMG + Leczenie"},
+        {"Egzekucja", 3, "Wielki DMG"}
+    };
+}
+
+WynikAtaku Gladiator::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {atakuj() + furia, furia * 2, lista[1].nazwa};
+    }
+    return {(atakuj() * 3) / 2 + sila, 0, lista[2].nazwa};
 }
 
 int Gladiator::mocPerswazji() const { return sila + furia / 2; }
@@ -235,13 +378,34 @@ void Bard::otrzymajObrazenia(int obrazenia) {
     if (szansaUniku > 30) {
         szansaUniku = 30;
     }
-    if (losujLiczbe(1, 100) <= szansaUniku) {
+    if (losujZakres(1, 100) <= szansaUniku) {
         return;
     }
     Postac::otrzymajObrazenia(obrazenia);
 }
 
 int Bard::atakuj() const { return zrecznosc + charyzma / 2; }
+
+std::vector<Umiejetnosc> Bard::getUmiejetnosci() const {
+    return {
+        {"Akord Dyskomfortu", 1, "DMG"},
+        {"Piesn Odnowy", 2, "DMG + Leczenie"},
+        {"Finalna Ballada", 3, "Wielki DMG"}
+    };
+}
+
+WynikAtaku Bard::uzyjUmiejetnosci(size_t indeks) const {
+    auto lista = getUmiejetnosci();
+    sprawdzOdblokowanie(indeks, poziom, lista);
+    if (indeks == 0) {
+        return {atakuj(), 0, lista[0].nazwa};
+    }
+    if (indeks == 1) {
+        return {zrecznosc, charyzma * 2, lista[1].nazwa};
+    }
+    return {charyzma * 2 + zrecznosc * 2, 0, lista[2].nazwa};
+}
+
 int Bard::mocPerswazji() const { return charyzma * 3 + zrecznosc; }
 
 void Bard::awansujStatystyki() {

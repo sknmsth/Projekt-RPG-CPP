@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <stdexcept>
 #include <vector>
+#include <cmath>
 
 namespace {
     const int BONUS_ULEPSZENIA_HP = 10;
     const int BONUS_ULEPSZENIA_DMG = 5;
+    const float CZAS_ANIMACJI = 0.35f;
 }
 
 void GraGUI::rysujTekst(const char* tekst, int x, int y, int rozmiar, Color kolor) const {
@@ -26,6 +28,10 @@ GraGUI::GraGUI()
       wybranyPrzedmiotOboz(0),
       czasLoading(0.0f),
       maxCzasLoading(2.0f),
+      animAtakBohater(0.0f),
+      animObrazeniaBohater(0.0f),
+      animAtakWrog(0.0f),
+      animObrazeniaWrog(0.0f),
       wygranaGra(false),
       zamknijGre(false) {}
 
@@ -70,6 +76,10 @@ void GraGUI::resetujGre() {
     numerWalkiWEtapie = 1;
     wybranySlotOboz = 0;
     wybranyPrzedmiotOboz = 0;
+    animAtakBohater = 0.0f;
+    animObrazeniaBohater = 0.0f;
+    animAtakWrog = 0.0f;
+    animObrazeniaWrog = 0.0f;
     wygranaGra = false;
     podmenuWalki = PodmenuWalki::GLOWNE;
     logWalki.clear();
@@ -101,6 +111,10 @@ void GraGUI::rozpocznijKolejnaWalke() {
     }
     aktualnaWalka = std::make_unique<Walka>(druzyna, *aktualnyPrzeciwnik);
     podmenuWalki = PodmenuWalki::GLOWNE;
+    animAtakBohater = 0.0f;
+    animObrazeniaBohater = 0.0f;
+    animAtakWrog = 0.0f;
+    animObrazeniaWrog = 0.0f;
     komunikatBlad.clear();
     logWalki = "Rozpoczyna sie starcie z: " + aktualnyPrzeciwnik->getNazwa() + "! Wybierz akcje.";
     timer.wznow();
@@ -178,7 +192,7 @@ void GraGUI::rysujTekstZawijany(const std::string& tekst, int x, int y, int maxS
     }
 }
 
-void GraGUI::rysujSpriteLubPlaceholder(const std::string& id, Rectangle obszar, Color kolorZastepczy) const {
+void GraGUI::rysujSpriteLubPlaceholder(const std::string& id, Rectangle obszar, Color kolorZastepczy, Color tint) const {
     auto it = tekstury.find(id);
     if (it != tekstury.end()) {
         Texture2D tex = it->second;
@@ -192,9 +206,10 @@ void GraGUI::rysujSpriteLubPlaceholder(const std::string& id, Rectangle obszar, 
 
         Rectangle src = {0.0f, 0.0f, static_cast<float>(tex.width), static_cast<float>(tex.height)};
         Rectangle dst = {docX, docY, docW, docH};
-        DrawTexturePro(tex, src, dst, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+        DrawTexturePro(tex, src, dst, Vector2{0.0f, 0.0f}, 0.0f, tint);
     } else {
-        DrawRectangleRec(obszar, kolorZastepczy);
+        Color kolorBox = (tint.r == 255 && tint.g < 150) ? tint : kolorZastepczy;
+        DrawRectangleRec(obszar, kolorBox);
         DrawRectangleLinesEx(obszar, 3.0f, WHITE);
         int szer = MeasureText(id.c_str(), 18);
         rysujTekst(id.c_str(),
@@ -582,6 +597,12 @@ void GraGUI::aktualizujIRysujLoading() {
 }
 
 void GraGUI::aktualizujIRysujWalke() {
+    float dt = GetFrameTime();
+    if (animAtakBohater > 0.0f) { animAtakBohater = std::max(0.0f, animAtakBohater - dt); }
+    if (animObrazeniaBohater > 0.0f) { animObrazeniaBohater = std::max(0.0f, animObrazeniaBohater - dt); }
+    if (animAtakWrog > 0.0f) { animAtakWrog = std::max(0.0f, animAtakWrog - dt); }
+    if (animObrazeniaWrog > 0.0f) { animObrazeniaWrog = std::max(0.0f, animObrazeniaWrog - dt); }
+
     ClearBackground(kolorTlaEtapu(aktualnyEtap));
 
     auto itTlo = tekstury.find(nazwaTlaEtapu(aktualnyEtap));
@@ -609,8 +630,13 @@ void GraGUI::aktualizujIRysujWalke() {
     const Postac& bohater = druzyna.getAktywnyBohater();
     const Przeciwnik& wrog = aktualnaWalka->getPrzeciwnik();
 
+    float skokBoh = (animAtakBohater > 0.0f) ? std::sin((animAtakBohater / CZAS_ANIMACJI) * 3.14159f) : 0.0f;
+    float drganieBoh = (animObrazeniaBohater > 0.0f) ? std::sin(animObrazeniaBohater * 60.0f) * 8.0f : 0.0f;
+    Color tintBoh = (animObrazeniaBohater > 0.0f) ? Color{255, 70, 70, 255} : WHITE;
+    Rectangle obszarBoh = {150.0f + skokBoh * 25.0f + drganieBoh, 220.0f - skokBoh * 42.0f, 220.0f, 240.0f};
+
     DrawEllipse(260, 454, 100.0f, 16.0f, Color{0, 0, 0, 120});
-    rysujSpriteLubPlaceholder(bohater.getIdSprite(), Rectangle{150, 220, 220, 240}, Color{45, 105, 75, 255});
+    rysujSpriteLubPlaceholder(bohater.getIdSprite(), obszarBoh, Color{45, 105, 75, 255}, tintBoh);
     DrawRectangle(40, 80, 420, 118, Color{18, 22, 34, 240});
     DrawRectangleLinesEx(Rectangle{40, 80, 420, 118}, 3.0f, Color{110, 170, 255, 255});
     std::string nagBoh = bohater.getNazwa() + " [" + bohater.getNazwaKlasy() + "] LVL " + std::to_string(bohater.getPoziom());
@@ -622,9 +648,15 @@ void GraGUI::aktualizujIRysujWalke() {
     std::string expBoh = "EXP: " + std::to_string(bohater.getExp()) + "/" + std::to_string(bohater.getExpDoAwansu());
     rysujTekst(expBoh.c_str(), 56, 176, 15, Color{185, 215, 255, 255});
 
-    Rectangle obszarWroga = wrog.czyBoss() ? Rectangle{830, 170, 280, 290} : Rectangle{860, 220, 220, 240};
+    float skokWrog = (animAtakWrog > 0.0f) ? std::sin((animAtakWrog / CZAS_ANIMACJI) * 3.14159f) : 0.0f;
+    float drganieWrog = (animObrazeniaWrog > 0.0f) ? std::sin(animObrazeniaWrog * 60.0f) * 8.0f : 0.0f;
+    Color tintWrog = (animObrazeniaWrog > 0.0f) ? Color{255, 70, 70, 255} : WHITE;
+    Rectangle obszarWroga = wrog.czyBoss()
+        ? Rectangle{830.0f - skokWrog * 25.0f + drganieWrog, 170.0f - skokWrog * 42.0f, 280.0f, 290.0f}
+        : Rectangle{860.0f - skokWrog * 25.0f + drganieWrog, 220.0f - skokWrog * 42.0f, 220.0f, 240.0f};
+
     DrawEllipse(970, 454, wrog.czyBoss() ? 130.0f : 100.0f, 16.0f, Color{0, 0, 0, 120});
-    rysujSpriteLubPlaceholder(wrog.getIdSprite(), obszarWroga, Color{125, 45, 50, 255});
+    rysujSpriteLubPlaceholder(wrog.getIdSprite(), obszarWroga, Color{125, 45, 50, 255}, tintWrog);
     DrawRectangle(820, 80, 420, 118, Color{28, 18, 24, 240});
     DrawRectangleLinesEx(Rectangle{820, 80, 420, 118}, 3.0f, wrog.czyBoss() ? GOLD : Color{255, 110, 100, 255});
     std::string nagWrog = wrog.getNazwa() + " [" + wrog.getNazwaKlasy() + "] LVL " + std::to_string(wrog.getPoziom());
@@ -681,13 +713,9 @@ void GraGUI::aktualizujIRysujWalke() {
     }
 
     if (podmenuWalki == PodmenuWalki::GLOWNE) {
-        if (rysujPrzycisk(Rectangle{700, 518, 265, 78}, "1. ATAK", Color{150, 50, 45, 255}, Color{190, 68, 60, 255}, 22)) {
-            try {
-                logWalki = aktualnaWalka->akcjaAtak();
-                komunikatBlad.clear();
-            } catch (const std::exception& e) {
-                komunikatBlad = e.what();
-            }
+        if (rysujPrzycisk(Rectangle{700, 518, 265, 78}, "1. ATAK (3)", Color{150, 50, 45, 255}, Color{190, 68, 60, 255}, 22)) {
+            komunikatBlad.clear();
+            podmenuWalki = PodmenuWalki::ATAKI;
         }
         if (rysujPrzycisk(Rectangle{980, 518, 265, 78}, "2. PRZEDMIOT", Color{45, 110, 80, 255}, Color{60, 145, 105, 255}, 22)) {
             komunikatBlad.clear();
@@ -699,11 +727,52 @@ void GraGUI::aktualizujIRysujWalke() {
         }
         if (rysujPrzycisk(Rectangle{980, 610, 265, 78}, "4. PERSWAZJA", Color{125, 85, 35, 255}, Color{165, 115, 48, 255}, 22)) {
             try {
+                int hpPrzed = druzyna.getAktywnyBohater().getHp();
                 logWalki = aktualnaWalka->akcjaPrzegadaj();
+                if (druzyna.getAktywnyBohater().getHp() < hpPrzed) {
+                    animObrazeniaBohater = CZAS_ANIMACJI;
+                }
                 komunikatBlad.clear();
             } catch (const std::exception& e) {
                 komunikatBlad = e.what();
             }
+        }
+    } else if (podmenuWalki == PodmenuWalki::ATAKI) {
+        auto umiejetnosci = bohater.getUmiejetnosci();
+        for (size_t i = 0; i < umiejetnosci.size() && i < 3; ++i) {
+            float y = 514.0f + static_cast<float>(i) * 46.0f;
+            bool odblokowana = bohater.getPoziom() >= umiejetnosci[i].wymaganyPoziom;
+            std::string etykieta = std::to_string(i + 1) + ". " + umiejetnosci[i].nazwa + " [" + umiejetnosci[i].opis + "]";
+            if (!odblokowana) {
+                etykieta += " (LVL " + std::to_string(umiejetnosci[i].wymaganyPoziom) + ")";
+            }
+            Color baz = odblokowana ? Color{145, 48, 45, 255} : Color{55, 55, 65, 255};
+            Color naj = odblokowana ? Color{185, 65, 60, 255} : Color{70, 70, 82, 255};
+            if (rysujPrzycisk(Rectangle{700, y, 545, 40}, etykieta, baz, naj, 17)) {
+                try {
+                    int hpWrogPrzed = wrog.getHp();
+                    int hpBohPrzed = druzyna.getAktywnyBohater().getHp();
+                    logWalki = aktualnaWalka->akcjaAtak(i);
+                    animAtakBohater = CZAS_ANIMACJI;
+                    if (wrog.getHp() < hpWrogPrzed) {
+                        animObrazeniaWrog = CZAS_ANIMACJI;
+                    }
+                    if (!aktualnaWalka->czyZakonczona()) {
+                        animAtakWrog = CZAS_ANIMACJI;
+                        if (druzyna.getAktywnyBohater().getHp() < hpBohPrzed) {
+                            animObrazeniaBohater = CZAS_ANIMACJI;
+                        }
+                    }
+                    komunikatBlad.clear();
+                    podmenuWalki = PodmenuWalki::GLOWNE;
+                    break;
+                } catch (const std::exception& e) {
+                    komunikatBlad = e.what();
+                }
+            }
+        }
+        if (rysujPrzycisk(Rectangle{1090, 656, 155, 38}, "WSTECZ", Color{85, 85, 95, 255}, Color{115, 115, 130, 255}, 18)) {
+            podmenuWalki = PodmenuWalki::GLOWNE;
         }
     } else if (podmenuWalki == PodmenuWalki::PRZEDMIOTY) {
         if (druzyna.getLiczbaPrzedmiotow() == 0) {
@@ -715,7 +784,19 @@ void GraGUI::aktualizujIRysujWalke() {
                 oss << druzyna.getPrzedmiot(i);
                 if (rysujPrzycisk(Rectangle{700, y, 545, 40}, oss.str(), Color{48, 82, 68, 255}, Color{65, 115, 92, 255}, 17)) {
                     try {
+                        int hpWrogPrzed = wrog.getHp();
+                        int hpBohPrzed = druzyna.getAktywnyBohater().getHp();
                         logWalki = aktualnaWalka->akcjaUzyjPrzedmiotu(i);
+                        if (wrog.getHp() < hpWrogPrzed) {
+                            animAtakBohater = CZAS_ANIMACJI;
+                            animObrazeniaWrog = CZAS_ANIMACJI;
+                        }
+                        if (!aktualnaWalka->czyZakonczona()) {
+                            animAtakWrog = CZAS_ANIMACJI;
+                            if (druzyna.getAktywnyBohater().getHp() < hpBohPrzed) {
+                                animObrazeniaBohater = CZAS_ANIMACJI;
+                            }
+                        }
                         komunikatBlad.clear();
                         podmenuWalki = PodmenuWalki::GLOWNE;
                         break;
@@ -740,6 +821,8 @@ void GraGUI::aktualizujIRysujWalke() {
             if (rysujPrzycisk(Rectangle{700, y, 545, 40}, opis, Color{48, 68, 108, 255}, Color{68, 95, 148, 255}, 17)) {
                 try {
                     logWalki = aktualnaWalka->akcjaZmianaBohatera(i);
+                    animAtakWrog = CZAS_ANIMACJI;
+                    animObrazeniaBohater = CZAS_ANIMACJI;
                     komunikatBlad.clear();
                     podmenuWalki = PodmenuWalki::GLOWNE;
                     break;

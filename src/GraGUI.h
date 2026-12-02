@@ -19,6 +19,7 @@ enum class EkranGry {
 
 enum class PodmenuWalki {
     GLOWNE,
+    ATAKI,
     PRZEDMIOTY,
     ZMIANA_BOHATERA
 };
@@ -41,6 +42,10 @@ class GraGUI {
         size_t wybranyPrzedmiotOboz;
         float czasLoading;
         float maxCzasLoading;
+        float animAtakBohater;
+        float animObrazeniaBohater;
+        float animAtakWrog;
+        float animObrazeniaWrog;
         bool wygranaGra;
         bool zamknijGre;
 
@@ -64,7 +69,7 @@ class GraGUI {
         bool rysujPrzycisk(Rectangle prostokat, const std::string& tekst, Color bazowy, Color najazd, int rozmiarCzcionki = 20) const;
         void rysujPasek(Rectangle prostokat, int wartosc, int maksimum, Color wypelnienie, Color tlo) const;
         void rysujTekstZawijany(const std::string& tekst, int x, int y, int maxSzerokosc, int rozmiar, Color kolor) const;
-        void rysujSpriteLubPlaceholder(const std::string& id, Rectangle obszar, Color kolorZastepczy) const;
+        void rysujSpriteLubPlaceholder(const std::string& id, Rectangle obszar, Color kolorZastepczy, Color tint = WHITE) const;
 
         std::string opisEtapu(int etap) const;
         std::string nazwaTlaEtapu(int etap) const;

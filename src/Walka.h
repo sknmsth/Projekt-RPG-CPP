@@ -32,7 +32,7 @@ class Walka {
         const Przeciwnik& getPrzeciwnik() const;
         int getZadaneObrazenia(size_t indeksBohatera) const;
 
-        std::string akcjaAtak();
+        std::string akcjaAtak(size_t indeksUmiejetnosci = 0);
         std::string akcjaUzyjPrzedmiotu(size_t indeksPrzedmiotu);
         std::string akcjaZmianaBohatera(size_t indeksBohatera);
         std::string akcjaPrzegadaj();

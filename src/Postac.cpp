@@ -1,12 +1,22 @@
 #include "Postac.h"
 #include <stdexcept>
+#include <cctype>
+
+static bool czySameSpacje(const std::string& s) {
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (!std::isspace(static_cast<unsigned char>(s[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
 
 Postac::Postac()
     : nazwa("Bezimienny"), idSprite("default"), hp(100), maxHp(100), poziom(1), exp(0), expDoAwansu(100) {}
 
 Postac::Postac(const std::string& n, const std::string& sprite, int maksymalneHp, int lvl)
     : nazwa(n), idSprite(sprite), hp(maksymalneHp), maxHp(maksymalneHp), poziom(lvl), exp(0), expDoAwansu(lvl * 100) {
-    if (nazwa.empty()) {
+    if (nazwa.empty() || czySameSpacje(nazwa)) {
         throw std::invalid_argument("Nazwa postaci nie moze byc pusta");
     }
     if (idSprite.empty()) {
@@ -20,40 +30,17 @@ Postac::Postac(const std::string& n, const std::string& sprite, int maksymalneHp
     }
 }
 
-const std::string& Postac::getNazwa() const {
-    return nazwa;
-}
-
-const std::string& Postac::getIdSprite() const {
-    return idSprite;
-}
-
-int Postac::getHp() const {
-    return hp;
-}
-
-int Postac::getMaxHp() const {
-    return maxHp;
-}
-
-int Postac::getPoziom() const {
-    return poziom;
-}
-
-int Postac::getExp() const {
-    return exp;
-}
-
-int Postac::getExpDoAwansu() const {
-    return expDoAwansu;
-}
-
-bool Postac::czyZyje() const {
-    return hp > 0;
-}
+std::string Postac::getNazwa() const { return nazwa; }
+std::string Postac::getIdSprite() const { return idSprite; }
+int Postac::getHp() const { return hp; }
+int Postac::getMaxHp() const { return maxHp; }
+int Postac::getPoziom() const { return poziom; }
+int Postac::getExp() const { return exp; }
+int Postac::getExpDoAwansu() const { return expDoAwansu; }
+bool Postac::czyZyje() const { return hp > 0; }
 
 void Postac::setNazwa(const std::string& nowaNazwa) {
-    if (nowaNazwa.find_first_not_of(' ') == std::string::npos) {
+    if (nowaNazwa.empty() || czySameSpacje(nowaNazwa)) {
         throw std::invalid_argument("Nazwa postaci nie moze byc pusta");
     }
     nazwa = nowaNazwa;
@@ -96,9 +83,7 @@ void Postac::dodajExp(int punkty) {
         poziom++;
         expDoAwansu = poziom * 100;
         maxHp += 15;
-        if (czyZyje()) {
-            hp = maxHp;   // pelne leczenie tylko dla zywych - poleglego awans nie wskrzesza
-        }
+        hp = maxHp;
         awansujStatystyki();
     }
 }
@@ -111,6 +96,19 @@ void Postac::otrzymajObrazenia(int obrazenia) {
     if (hp < 0) {
         hp = 0;
     }
+}
+
+std::vector<Umiejetnosc> Postac::getUmiejetnosci() const {
+    return {
+        {"Atak podstawowy", 1, "Standardowy cios"}
+    };
+}
+
+WynikAtaku Postac::uzyjUmiejetnosci(size_t indeks) const {
+    if (indeks != 0) {
+        throw std::out_of_range("Niepoprawny indeks umiejetnosci");
+    }
+    return {atakuj(), 0, "Atak podstawowy"};
 }
 
 std::ostream& operator<<(std::ostream& os, const Postac& p) {
