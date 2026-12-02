@@ -1,12 +1,22 @@
 #include "Przedmiot.h"
 #include <stdexcept>
+#include <cctype>
+
+static bool czySameSpacjePrzedmiot(const std::string& s) {
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (!std::isspace(static_cast<unsigned char>(s[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
 
 Przedmiot::Przedmiot()
     : nazwa("Brak"), kategoria(Kategoria::MIKSTURA), leczenie(0), obrazenia(0), ilosc(0), poziomUlepszenia(0) {}
 
 Przedmiot::Przedmiot(const std::string& n, Kategoria kat, int lecz, int obr, int il)
     : nazwa(n), kategoria(kat), leczenie(lecz), obrazenia(obr), ilosc(il), poziomUlepszenia(0) {
-    if (nazwa.empty()) {
+    if (nazwa.empty() || czySameSpacjePrzedmiot(nazwa)) {
         throw std::invalid_argument("Nazwa przedmiotu nie moze byc pusta");
     }
     if (leczenie < 0) {

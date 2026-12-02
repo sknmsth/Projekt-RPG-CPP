@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <iostream>
+#include <ostream>
 
 enum class Kategoria {
     MIKSTURA,
@@ -27,7 +27,7 @@ class Przedmiot {
         int getObrazenia() const;
         int getIlosc() const;
         int getPoziomUlepszenia() const;
-        
+
         void setIlosc(int nowaIlosc);
         void setLeczenie(int noweLeczenie);
         void setObrazenia(int noweObrazenia);
@@ -36,4 +36,3 @@ class Przedmiot {
         bool operator==(const Przedmiot& inny) const;
         friend std::ostream& operator<<(std::ostream& os, const Przedmiot& p);
 };
-

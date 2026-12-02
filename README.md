@@ -1,28 +1,33 @@
 # Siedziba Zarazy – Turowa Gra RPG (C++ / raylib)
 
 Projekt zaliczeniowy z przedmiotu **Podstawy programowania obiektowego w C++**.  
-**Siedziba Zarazy** to okienkowa, turowa gra RPG w stylu pixel-art z systemem 3-osobowej drużyny, obozem przygotowawczym, 4 etapami z losowymi przeciwnikami i bossami, systemem awansów oraz stoperem speedrunowym (IGT).
+**Siedziba Zarazy** to okienkowa, turowa gra RPG w stylu pixel-art z 3-osobową drużyną, obozem przygotowawczym, 4 etapami fabularnymi, systemem 3 umiejętności na klasę, animacjami walki oraz stoperem speedrunowym (IGT).
 
 ---
 
 ## Funkcjonalności gry
 
-- **7 klas bohaterów** o unikalnych statystykach i mechanikach walki:
+- **7 klas bohaterów** (każda posiada **3 unikalne umiejętności** odblokowywane na LVL 1, 2 i 3):
   - **Wojownik** (`siła`, `pancerz`) – redukuje otrzymywane obrażenia o wartość pancerza.
-  - **Mag** (`moc`, `inteligencja`) – wysokie obrażenia magiczne i dobra perswazja.
+  - **Mag** (`moc`, `inteligencja`) – wysokie obrażenia magiczne i leczenie z *Wyssania Many*.
   - **Złodziej** (`zręczność`, `szczęście`) – szansa na cios krytyczny (1.5x) oraz unik.
-  - **Kapłan** (`wiara`, `inteligencja`) – stabilny atak i bardzo wysoka skuteczność perswazji.
+  - **Kapłan** (`wiara`, `inteligencja`) – leczenie w walce i bardzo wysoka skuteczność perswazji.
   - **Łucznik** (`sprawność`, `zręczność`) – wysoki, stabilny DPS.
   - **Gladiator** (`siła`, `furia`) – mechanika berserka (im mniej ma HP, tym mocniej bije).
-  - **Bard** (`charyzma`, `zręczność`) – lekki unik oraz najwyższa moc perswazji w grze.
-- **Turowy system walki (4 akcje):**
-  1. **Atak** – polimorficzne wyliczenie obrażeń aktywnego bohatera.
-  2. **Użycie przedmiotu** – leczenie bohatera lub zadanie obrażeń wrogowi (mikstury, żywność, zwoje).
+  - **Bard** (`charyzma`, `zręczność`) – szansa na unik oraz najwyższa moc perswazji w grze.
+- **Turowy system walki (4 akcje) + animacje:**
+  1. **Atak (3 umiejętności)** – polimorficzny wybór umiejętności odblokowanych poziomem bohatera.
+  2. **Użycie przedmiotu** – leczenie bohatera (z blokadą użycia przy pełnym HP) lub zadanie obrażeń wrogowi.
   3. **Zmiana bohatera** – przełączenie na innego żywego członka 3-osobowej drużyny.
-  4. **Próba przegadania pokojowo** – przy sukcesie przeciwnik poddaje się bez dalszej walki; przy porażce cała drużyna traci **10% aktualnego HP**.
-- **System LVL i EXP skalowany od % obrażeń** – doświadczenie po walce jest dzielone pomiędzy bohaterów proporcjonalnie do ich wkładu w zadane obrażenia (przy czystej perswazji dzielone równo między żywych). Awans zwiększa maksymalne HP, leczy bohatera i polimorficznie podnosi statystyki danej klasy.
-- **4 etapy fabularne (8 typów zwykłych przeciwników + 4 bossów)** – losowo generowani wrogowie skalujący się do średniego poziomu drużyny (Mroczny Las -> Stara Krypta -> Skalna Twierdza -> Siedziba Zarazy).
-- **Obóz przygotowawczy (pełny CRUD)** – dodawanie, usuwanie, zamiana, wyszukiwanie i zmiana nazw bohaterów, zarządzanie ekwipunkiem i jego ulepszanie (maks. 3 poziomy na przedmiot: eliksiry i jedzenie zyskują +HP, zwoje +DMG) oraz pełna regeneracja HP.
+  4. **Próba przegadania pokojowo** – przy sukcesie wróg poddaje się bez walki; przy porażce cała drużyna traci **10% aktualnego HP**.
+  - Atakujące postacie podskakują w trakcie ciosu, a trafione drgają i podświetlają się na czerwono.
+- **System LVL i EXP skalowany od % obrażeń** – doświadczenie po walce dzielone jest proporcjonalnie do wkładu bohaterów w zadane obrażenia (przy czystej perswazji dzielone równo między żywych). Awans podnosi `maxHp` (+15), leczy o +15 HP i polimorficznie rozwija statystyki klasy.
+- **4 etapy fabularne (8 losowych przeciwników + 4 bossów):**
+  1. **Mroczny Las** (Goblin, Bandyta) – boss: Król Goblinów **LOŚKA**
+  2. **Stara Krypta** (Szkielet, Upiór) – boss: Nekromanta **Ojciec Krzychu**
+  3. **Skalna Twierdza** (Ork, Golem) – boss: Pradawny Smok **Jakub Pieniądz**
+  4. **Siedziba Zarazy** (Kultysta, Demon) – finałowy boss: Król Orków **Slavemente Wesolkov**
+- **Obóz przygotowawczy (pełny CRUD)** – dodawanie, usuwanie, zamiana, wyszukiwanie i zmiana nazw bohaterów, zarządzanie ekwipunkiem, ulepszanie przedmiotów (maks. 3 poziomy: leczenie +HP, zwoje +DMG) oraz **odpoczynek w obozie z limitem 1 na etap**.
 - **Stoper speedrunowy (IGT)** – precyzyjny zegar (`std::chrono::steady_clock`) aktywny podczas walk i pauzowany na ekranach ładowania oraz w obozie.
 
 ---
@@ -35,11 +40,11 @@ Projekt oddziela **warstwę logiki gry** od **warstwy graficznej (`GraGUI`)** �
 | :--- | :--- |
 | **Enkapsulacja i konstruktory** | Pola `private`/`protected`, konstruktory domyślne i parametryczne z listami inicjalizacyjnymi, gettery `const` oraz settery z walidacją danych (`Przedmiot`, `Postac`, `Druzyna`, `Przeciwnik`, `Timer`). |
 | **Operacje na obiektach (CRUD)** | Dodawanie, usuwanie, wyszukiwanie i modyfikacja bohaterów oraz przedmiotów w klasie `Druzyna`, dostępne z poziomu ekranu wyboru drużyny i obozu. |
-| **Dziedziczenie i `virtual`/`override`** | Abstrakcyjna klasa bazowa `Postac` (z wirtualnym destruktorem i metodami czysto wirtualnymi `atakuj()`, `mocPerswazji()`, `awansujStatystyki()`, `getNazwaKlasy()`, `wypisz()`) oraz 8 klas pochodnych (7 klas bohaterów + `Przeciwnik`). Klasy `Wojownik`, `Zlodziej` i `Bard` przesłaniają dodatkowo `otrzymajObrazenia()`. |
-| **Polimorfizm w działaniu** | `Druzyna` przechowuje bohaterów w kontenerze `std::vector<std::unique_ptr<Postac>>`. Walka, awanse poziomów oraz wypisywanie statystyk wywołują metody polimorficznie na wskaźnikach/referencjach do `Postac`. |
-| **Przeciążanie operatorów (3)** | `Przedmiot::operator==` (porównywanie i wyszukiwanie w ekwipunku), `operator<<` dla `Przedmiot` i polimorficznie dla `Postac` (generowanie opisów kart w UI), `Druzyna::operator+=` (dodawanie i sumowanie przedmiotów w plecaku). |
-| **Obsługa wyjątków (`try`/`catch`/`throw`)** | Walidacja danych wejściowych (`std::invalid_argument`), indeksów (`std::out_of_range`) oraz reguł gry (`std::runtime_error`, np. przekroczenie limitu 3 bohaterów, zmiana na pokonanego lub już aktywnego bohatera). Wyjątki są przechwytywane w `GraGUI` i `main.cpp` i wyświetlane jako komunikaty w interfejsie bez zamykania programu. |
-| **Relacje klas (UML)** | **Dziedziczenie** (`Postac` -> klasy bohaterów i `Przeciwnik`), **Kompozycja** (`Druzyna` posiada `Postac` przez `unique_ptr` oraz `Przedmiot`; `GraGUI` posiada `Druzyna`, `Timer`, `Walka`), **Agregacja** (`Walka` operuje na referencjach do `Druzyna` i `Przeciwnik`, nie będąc ich właścicielem). |
+| **Dziedziczenie i `virtual`/`override`** | Abstrakcyjna klasa bazowa `Postac` (wirtualny destruktor, metody czysto wirtualne `atakuj()`, `mocPerswazji()`, `awansujStatystyki()`, `getNazwaKlasy()`, `wypisz()` oraz wirtualne `otrzymajObrazenia()`, `getUmiejetnosci()`, `uzyjUmiejetnosci()`) i 8 klas pochodnych (7 klas bohaterów + `Przeciwnik`). |
+| **Polimorfizm w działaniu** | `Druzyna` przechowuje bohaterów w `std::vector<std::unique_ptr<Postac>>`. Walka, umiejętności, awanse i wypisywanie statystyk działają polimorficznie na wskaźnikach/referencjach do `Postac`. |
+| **Przeciążanie operatorów (3)** | `Przedmiot::operator==`, `operator<<` (dla `Przedmiot` i polimorficznie dla `Postac`), `Druzyna::operator+=`. |
+| **Obsługa wyjątków (`try`/`catch`/`throw`)** | Walidacja danych (`std::invalid_argument`), indeksów (`std::out_of_range`) oraz reguł gry (`std::runtime_error`, np. limit 3 bohaterów, zablokowana umiejętność, brak odpoczynków, eliksir przy pełnym HP). Wyjątki przechwytywane są w `GraGUI` i `main.cpp`. |
+| **Relacje klas (UML)** | **Dziedziczenie** (`Postac` -> klasy bohaterów i `Przeciwnik`), **Kompozycja** (`Druzyna` -> `Postac` przez `unique_ptr` oraz `Przedmiot`; `GraGUI` -> `Druzyna`, `Timer`, `Walka`), **Agregacja** (`Walka` -> referencje do `Druzyna` i `Przeciwnik`). |
 
 ---
 
@@ -47,24 +52,22 @@ Projekt oddziela **warstwę logiki gry** od **warstwy graficznej (`GraGUI`)** �
 
 ```text
 Projekt-RPG-CPP/
-├── assets/                   # Grafiki pixel-art (PNG z przezroczystym tłem i tła aren)
+├── assets/                   # Grafiki pixel-art (PNG bohaterów, wrogów, bossów i teł aren)
 ├── docs/
 │   └── uml.png               # Wyeksportowany schemat klas UML
-├── libs/raylib/              # (opcjonalnie) lokalna paczka raylib – poza repozytorium (.gitignore)
 ├── src/
-│   ├── main.cpp              # Punkt wejścia aplikacji i główny blok try/catch
+│   ├── main.cpp              # Punkt wejścia i główny blok try/catch
 │   ├── Losowanie.h           # Wspólny generator liczb losowych (losujLiczbe)
-│   ├── Przedmiot.h / .cpp    # Klasa przedmiotu, enum Kategoria, operatory == i <<
-│   ├── Postac.h / .cpp       # Abstrakcyjna klasa bazowa, LVL/EXP, kara % HP, operator <<
-│   ├── KlasyBohaterow.h/.cpp # 7 klas pochodnych: Wojownik, Mag, Zlodziej, Kaplan, Lucznik, Gladiator, Bard
-│   ├── Przeciwnik.h / .cpp   # Klasa wroga (8 zwykłych + 4 bossów) i losowe generowanie
-│   ├── Druzyna.h / .cpp      # Zarządzanie 3-osobowym party, ekwipunkiem, obozem i operator +=
+│   ├── Przedmiot.h / .cpp    # Klasa przedmiotu, enum Kategoria, ulepszenia, operatory == i <<
+│   ├── Postac.h / .cpp       # Abstrakcyjna klasa bazowa, LVL/EXP, Umiejetnosc, WynikAtaku
+│   ├── KlasyBohaterow.h/.cpp # 7 klas pochodnych z 3 umiejętnościami na klasę
+│   ├── Przeciwnik.h / .cpp   # 8 zwykłych przeciwników + 4 bossów i metody fabrykujące
+│   ├── Druzyna.h / .cpp      # 3-osobowe party, ekwipunek, limit odpoczynków, CRUD, operator +=
 │   ├── Walka.h / .cpp        # Silnik walki turowej (4 akcje) i rozdział EXP za % obrażeń
 │   ├── Timer.h / .cpp        # Stoper speedrunowy IGT na std::chrono::steady_clock
-│   └── GraGUI.h / .cpp       # Interfejs graficzny 2D w bibliotece raylib
-├── .gitattributes
+│   └── GraGUI.h / .cpp       # Interfejs graficzny 2D i animacje w bibliotece raylib
 ├── .gitignore
-├── Makefile                  # Budowanie projektu (make / mingw32-make)
+├── Makefile                  # Budowanie projektu (mingw32-make / mingw32-make static)
 └── README.md
 ```
 
@@ -72,7 +75,7 @@ Projekt-RPG-CPP/
 
 ## Schemat klas UML
 
-Pełny diagram znajduje się w pliku [`docs/uml.png`](docs/uml.png) oraz poniżej w formie źródłowej:
+Pełny diagram znajduje się w pliku [`docs/uml.png`](docs/uml.png) oraz poniżej w formie źródłowej Mermaid:
 
 ```mermaid
 classDiagram
@@ -120,9 +123,6 @@ classDiagram
         +Przedmiot()
         +Przedmiot(n, kat, lecz, obr, il)
         +getNazwa() string
-        +getKategoria() Kategoria
-        +getLeczenie() int
-        +getObrazenia() int
         +getIlosc() int
         +getPoziomUlepszenia() int
         +podniesPoziomUlepszenia() void
@@ -145,16 +145,13 @@ classDiagram
         +Postac()
         +Postac(n, sprite, maxHp, lvl)
         +~Postac()*
-        +getNazwa() string
-        +getHp() int
-        +getMaxHp() int
-        +getPoziom() int
-        +czyZyje() bool
         +ulecz(punkty) void
         +utracProcentHp(procent) void
         +dodajExp(punkty) void
         +otrzymajObrazenia(obrazenia) void
         +atakuj()* int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(indeks) WynikAtaku
         +mocPerswazji()* int
         +awansujStatystyki()* void
         +getNazwaKlasy()* string
@@ -167,20 +164,20 @@ classDiagram
         -int pancerz
         +otrzymajObrazenia(obr) void
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Mag {
         -int moc
         -int inteligencja
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Zlodziej {
@@ -188,40 +185,40 @@ classDiagram
         -int szczescie
         +otrzymajObrazenia(obr) void
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Kaplan {
         -int wiara
         -int inteligencja
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Lucznik {
         -int sprawnosc
         -int zrecznosc
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Gladiator {
         -int sila
         -int furia
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Bard {
@@ -229,10 +226,10 @@ classDiagram
         -int zrecznosc
         +otrzymajObrazenia(obr) void
         +atakuj() int
+        +getUmiejetnosci() vector~Umiejetnosc~
+        +uzyjUmiejetnosci(idx) WynikAtaku
         +mocPerswazji() int
         +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
     }
 
     class Przeciwnik {
@@ -243,9 +240,6 @@ classDiagram
         -bool boss
         +atakuj() int
         +mocPerswazji() int
-        +awansujStatystyki() void
-        +getNazwaKlasy() string
-        +wypisz(os) void
         +stworz(typ, poziom)$ Przeciwnik
         +generujLosowego(poziom, etap)$ Przeciwnik
         +generujBossa(etap, poziom)$ Przeciwnik
@@ -254,7 +248,9 @@ classDiagram
     class Druzyna {
         -string nazwa
         -size_t aktywnyIndeks
+        -int pozostaleOdpoczynki
         +MAX_ROZMIAR$ size_t
+        +MAX_ODPOCZYNKOW$ int
         +stworzBohatera(nrKlasy, imie)$ unique_ptr~Postac~
         +dodajBohatera(bohater) void
         +usunBohatera(indeks) void
@@ -266,8 +262,7 @@ classDiagram
         +zmienAktywnego(indeks) void
         +karaZaPerswazje(procent) void
         +odpocznijWObozie() void
-        +czyKtosZyje() bool
-        +getSredniPoziom() int
+        +resetujOdpoczynki() void
     }
 
     class Walka {
@@ -275,7 +270,7 @@ classDiagram
         -StanWalki stan
         -int numerTury
         +Walka(d, p)
-        +akcjaAtak() string
+        +akcjaAtak(indeksUmiejetnosci) string
         +akcjaUzyjPrzedmiotu(indeks) string
         +akcjaZmianaBohatera(indeks) string
         +akcjaPrzegadaj() string
@@ -325,57 +320,24 @@ classDiagram
 ## Wymagania, kompilacja i uruchomienie
 
 ### Wymagania
-- Kompilator C++ wspierający standard **C++17** (np. `g++` z pakietu MinGW-w64 / MSYS2).
+- Kompilator C++ wspierający standard **C++17** (`g++` / MinGW-w64 / MSYS2).
 - Biblioteka graficzna **raylib 5.x**.
 
-### Kompilacja (Windows / MSYS2 UCRT64)
-1. Zainstaluj bibliotekę raylib:
-   ```bash
-   pacman -S mingw-w64-ucrt-x86_64-raylib
-   ```
-2. Skompiluj i uruchom grę z głównego katalogu projektu (przez `Makefile`):
-   ```bash
-   mingw32-make
-   ./gra.exe
-   ```
-   lub bezpośrednio kompilatorem:
-   ```bash
-   g++ -std=c++17 -Wall -Wextra src/*.cpp -lraylib -lopengl32 -lgdi32 -lwinmm -o gra.exe
-   ./gra.exe
-   ```
-
-### Kompilacja z lokalną biblioteką (`libs/raylib/`)
-Jeżeli używasz ręcznie pobranej paczki `raylib` (`include/` i `lib/` umieszczone w `libs/raylib/`), `Makefile` wykryje ją automatycznie (`mingw32-make`). Można też skompilować ręcznie:
+### Kompilacja i uruchomienie
 ```bash
-g++ -std=c++17 -Wall -Wextra -Ilibs/raylib/include src/*.cpp -Llibs/raylib/lib -lraylib -lopengl32 -lgdi32 -lwinmm -o gra.exe
+mingw32-make
 ./gra.exe
 ```
+Budowanie przenośnej wersji statycznej (bez wymaganych plików DLL na innym komputerze):
+```bash
+mingw32-make static
+```
 
-*(Uruchamiaj plik `gra.exe` z głównego katalogu projektu, aby poprawnie wczytać zasoby graficzne z folderu `assets/`.)*
-
----
-
-## Przykłady działania programu
-
-1. **Menu główne i wybór drużyny:** Gracz wybiera 3 bohaterów spośród 7 dostępnych klas (np. Wojownik, Mag, Bard). Próba dodania 4. postaci wywołuje wyjątek `std::runtime_error`, przechwytywany i wyświetlany jako komunikat w interfejsie.
-2. **Obóz przygotowawczy:** Przed każdym z 4 etapów gracz może zregenerować zdrowie całej drużyny, zmienić imię bohatera, wyszukać postać lub przedmiot po nazwie, wymienić klasę w slocie albo ulepszyć mikstury i zwoje.
-3. **Przykładowa tura walki (log bitewny):**
-   ```text
-   Rozpoczyna sie starcie z: Goblin! Wybierz akcje.
-   > [ATAK] Wojownik atakuje i zadaje 32 obrazen! Goblin zadaje 6 obrazen bohaterowi Wojownik.
-   > [ZMIANA] Zmiana! Na arene wchodzi Bard. Goblin zadaje 12 obrazen bohaterowi Bard.
-   > [PERSWAZJA] Bard przekonuje Goblin do pokojowego poddania sie! Zdobyty EXP: Wojownik +55 (100% obr.)
-   ```
-4. **Nieudana perswazja i obsługa błędów:**
-   ```text
-   > [PERSWAZJA] Perswazja nieudana! Cala druzyna traci 10% aktualnego HP.
-   > [ZMIANA na aktywnego] Blad: Ten bohater jest juz aktywny na arenie
-   ```
-5. **Ekran końcowy:** Po pokonaniu Slavemente Wesolkova, bossa Etapu 4 (lub porażce drużyny) wyświetlany jest końcowy stan bohaterów oraz wynik czasowy speedrunu (IGT), np. `02:41.37`.
+*(Uruchamiaj `gra.exe` z głównego katalogu projektu, aby poprawnie wczytać zasoby z folderu `assets/`.)*
 
 ---
 
 ## Autorzy i podziękowania (Credits)
 
 - **Projekt, architektura i kod (C++ / raylib):** [sknmsth (GitHub)](https://github.com/sknmsth)
-- **Grafika pixel-art bohaterów:** [@izode3 (Twitter / X)](https://x.com/izode3)
+- **Grafika pixel-art bohaterów:** [@izode3 (Twitter / X)](https://x.com/izode3)

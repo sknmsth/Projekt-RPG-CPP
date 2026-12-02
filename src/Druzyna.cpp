@@ -1,13 +1,23 @@
 #include "Druzyna.h"
 #include "KlasyBohaterow.h"
 #include <stdexcept>
+#include <cctype>
+
+static bool czySameSpacjeDruzyna(const std::string& s) {
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (!std::isspace(static_cast<unsigned char>(s[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
 
 Druzyna::Druzyna()
     : nazwa("Druzyna Bohaterow"), aktywnyIndeks(0), pozostaleOdpoczynki(MAX_ODPOCZYNKOW) {}
 
 Druzyna::Druzyna(const std::string& nazwaDruzyny)
     : nazwa(nazwaDruzyny), aktywnyIndeks(0), pozostaleOdpoczynki(MAX_ODPOCZYNKOW) {
-    if (nazwa.empty()) {
+    if (nazwa.empty() || czySameSpacjeDruzyna(nazwa)) {
         throw std::invalid_argument("Nazwa druzyny nie moze byc pusta");
     }
 }
@@ -36,7 +46,7 @@ std::string Druzyna::getNazwa() const {
 }
 
 void Druzyna::setNazwa(const std::string& nowaNazwa) {
-    if (nowaNazwa.empty()) {
+    if (nowaNazwa.empty() || czySameSpacjeDruzyna(nowaNazwa)) {
         throw std::invalid_argument("Nazwa druzyny nie moze byc pusta");
     }
     nazwa = nowaNazwa;
@@ -165,7 +175,7 @@ void Druzyna::usunPrzedmiot(size_t indeks) {
 }
 
 Przedmiot* Druzyna::znajdzPrzedmiot(const std::string& nazwaPrzedmiotu) {
-    if (nazwaPrzedmiotu.empty()) {
+    if (nazwaPrzedmiotu.empty() || czySameSpacjeDruzyna(nazwaPrzedmiotu)) {
         return nullptr;
     }
     Przedmiot wzorzec(nazwaPrzedmiotu, Kategoria::MIKSTURA, 0, 0, 0);

@@ -83,7 +83,10 @@ void Postac::dodajExp(int punkty) {
         poziom++;
         expDoAwansu = poziom * 100;
         maxHp += 15;
-        hp = maxHp;
+        hp += 15;
+        if (hp > maxHp) {
+            hp = maxHp;
+        }
         awansujStatystyki();
     }
 }

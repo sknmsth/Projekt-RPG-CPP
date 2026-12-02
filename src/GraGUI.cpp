@@ -727,9 +727,8 @@ void GraGUI::aktualizujIRysujWalke() {
         }
         if (rysujPrzycisk(Rectangle{980, 610, 265, 78}, "4. PERSWAZJA", Color{125, 85, 35, 255}, Color{165, 115, 48, 255}, 22)) {
             try {
-                int hpPrzed = druzyna.getAktywnyBohater().getHp();
                 logWalki = aktualnaWalka->akcjaPrzegadaj();
-                if (druzyna.getAktywnyBohater().getHp() < hpPrzed) {
+                if (logWalki.find("Perswazja nieudana!") != std::string::npos) {
                     animObrazeniaBohater = CZAS_ANIMACJI;
                 }
                 komunikatBlad.clear();
@@ -751,15 +750,15 @@ void GraGUI::aktualizujIRysujWalke() {
             if (rysujPrzycisk(Rectangle{700, y, 545, 40}, etykieta, baz, naj, 17)) {
                 try {
                     int hpWrogPrzed = wrog.getHp();
-                    int hpBohPrzed = druzyna.getAktywnyBohater().getHp();
                     logWalki = aktualnaWalka->akcjaAtak(i);
                     animAtakBohater = CZAS_ANIMACJI;
                     if (wrog.getHp() < hpWrogPrzed) {
                         animObrazeniaWrog = CZAS_ANIMACJI;
                     }
-                    if (!aktualnaWalka->czyZakonczona()) {
+                    if (aktualnaWalka->getStan() != StanWalki::WYGRANA_WALKA &&
+                        aktualnaWalka->getStan() != StanWalki::WYGRANA_PERSWAZJA) {
                         animAtakWrog = CZAS_ANIMACJI;
-                        if (druzyna.getAktywnyBohater().getHp() < hpBohPrzed) {
+                        if (logWalki.find("wykonuje unik!") == std::string::npos) {
                             animObrazeniaBohater = CZAS_ANIMACJI;
                         }
                     }
@@ -785,15 +784,15 @@ void GraGUI::aktualizujIRysujWalke() {
                 if (rysujPrzycisk(Rectangle{700, y, 545, 40}, oss.str(), Color{48, 82, 68, 255}, Color{65, 115, 92, 255}, 17)) {
                     try {
                         int hpWrogPrzed = wrog.getHp();
-                        int hpBohPrzed = druzyna.getAktywnyBohater().getHp();
                         logWalki = aktualnaWalka->akcjaUzyjPrzedmiotu(i);
                         if (wrog.getHp() < hpWrogPrzed) {
                             animAtakBohater = CZAS_ANIMACJI;
                             animObrazeniaWrog = CZAS_ANIMACJI;
                         }
-                        if (!aktualnaWalka->czyZakonczona()) {
+                        if (aktualnaWalka->getStan() != StanWalki::WYGRANA_WALKA &&
+                            aktualnaWalka->getStan() != StanWalki::WYGRANA_PERSWAZJA) {
                             animAtakWrog = CZAS_ANIMACJI;
-                            if (druzyna.getAktywnyBohater().getHp() < hpBohPrzed) {
+                            if (logWalki.find("wykonuje unik!") == std::string::npos) {
                                 animObrazeniaBohater = CZAS_ANIMACJI;
                             }
                         }
@@ -822,7 +821,9 @@ void GraGUI::aktualizujIRysujWalke() {
                 try {
                     logWalki = aktualnaWalka->akcjaZmianaBohatera(i);
                     animAtakWrog = CZAS_ANIMACJI;
-                    animObrazeniaBohater = CZAS_ANIMACJI;
+                    if (logWalki.find("wykonuje unik!") == std::string::npos) {
+                        animObrazeniaBohater = CZAS_ANIMACJI;
+                    }
                     komunikatBlad.clear();
                     podmenuWalki = PodmenuWalki::GLOWNE;
                     break;

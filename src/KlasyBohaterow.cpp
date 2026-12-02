@@ -1,12 +1,6 @@
 #include "KlasyBohaterow.h"
+#include "Losowanie.h"
 #include <stdexcept>
-#include <random>
-
-static int losujZakres(int minVal, int maxVal) {
-    static std::mt19937 gen(std::random_device{}());
-    std::uniform_int_distribution<int> dist(minVal, maxVal);
-    return dist(gen);
-}
 
 static void sprawdzOdblokowanie(size_t indeks, int poziom, const std::vector<Umiejetnosc>& lista) {
     if (indeks >= lista.size()) {
@@ -150,7 +144,7 @@ void Zlodziej::otrzymajObrazenia(int obrazenia) {
     if (szansaUniku > 45) {
         szansaUniku = 45;
     }
-    if (losujZakres(1, 100) <= szansaUniku) {
+    if (losujLiczbe(1, 100) <= szansaUniku) {
         return;
     }
     Postac::otrzymajObrazenia(obrazenia);
@@ -162,7 +156,7 @@ int Zlodziej::atakuj() const {
     if (szansaKryt > 60) {
         szansaKryt = 60;
     }
-    if (losujZakres(1, 100) <= szansaKryt) {
+    if (losujLiczbe(1, 100) <= szansaKryt) {
         return (bazowe * 3) / 2;
     }
     return bazowe;
@@ -186,7 +180,7 @@ WynikAtaku Zlodziej::uzyjUmiejetnosci(size_t indeks) const {
         return {zrecznosc * 2 + szczescie, 0, lista[1].nazwa};
     }
     int bazowe = zrecznosc * 3 + szczescie;
-    if (losujZakres(1, 100) <= 70) {
+    if (losujLiczbe(1, 100) <= 70) {
         return {(bazowe * 3) / 2, 0, lista[2].nazwa};
     }
     return {bazowe, 0, lista[2].nazwa};
@@ -378,7 +372,7 @@ void Bard::otrzymajObrazenia(int obrazenia) {
     if (szansaUniku > 30) {
         szansaUniku = 30;
     }
-    if (losujZakres(1, 100) <= szansaUniku) {
+    if (losujLiczbe(1, 100) <= szansaUniku) {
         return;
     }
     Postac::otrzymajObrazenia(obrazenia);
