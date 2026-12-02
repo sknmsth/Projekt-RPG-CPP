@@ -60,6 +60,7 @@ class GraGUI {
         void przyznajLupPoWalce();
         void obsluzKlawiatureTekstu();
 
+        void rysujTekst(const char* tekst, int x, int y, int rozmiar, Color kolor) const;
         bool rysujPrzycisk(Rectangle prostokat, const std::string& tekst, Color bazowy, Color najazd, int rozmiarCzcionki = 20) const;
         void rysujPasek(Rectangle prostokat, int wartosc, int maksimum, Color wypelnienie, Color tlo) const;
         void rysujTekstZawijany(const std::string& tekst, int x, int y, int maxSzerokosc, int rozmiar, Color kolor) const;

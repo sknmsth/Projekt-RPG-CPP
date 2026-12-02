@@ -11,9 +11,11 @@ class Druzyna {
         std::vector<std::unique_ptr<Postac>> bohaterowie;
         std::vector<Przedmiot> ekwipunek;
         size_t aktywnyIndeks;
+        int pozostaleOdpoczynki;
 
     public:
         static constexpr size_t MAX_ROZMIAR = 3;
+        static constexpr int MAX_ODPOCZYNKOW = 1;
 
         Druzyna();
         Druzyna(const std::string& nazwaDruzyny);
@@ -26,6 +28,7 @@ class Druzyna {
         size_t getLiczbaBohaterow() const;
         size_t getLiczbaPrzedmiotow() const;
         size_t getAktywnyIndeks() const;
+        int getPozostaleOdpoczynki() const;
 
         Postac& getAktywnyBohater();
         const Postac& getAktywnyBohater() const;
@@ -49,6 +52,7 @@ class Druzyna {
         bool przelaczNaKolejnegoZywego();
         void karaZaPerswazje(int procent = 10);
         void odpocznijWObozie();
+        void resetujOdpoczynki();
 
         bool czyKtosZyje() const;
         int getSredniPoziom() const;

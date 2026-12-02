@@ -53,7 +53,7 @@ bool Postac::czyZyje() const {
 }
 
 void Postac::setNazwa(const std::string& nowaNazwa) {
-    if (nowaNazwa.empty()) {
+    if (nowaNazwa.find_first_not_of(' ') == std::string::npos) {
         throw std::invalid_argument("Nazwa postaci nie moze byc pusta");
     }
     nazwa = nowaNazwa;

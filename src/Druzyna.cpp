@@ -3,10 +3,10 @@
 #include <stdexcept>
 
 Druzyna::Druzyna()
-    : nazwa("Druzyna Bohaterow"), aktywnyIndeks(0) {}
+    : nazwa("Druzyna Bohaterow"), aktywnyIndeks(0), pozostaleOdpoczynki(MAX_ODPOCZYNKOW) {}
 
 Druzyna::Druzyna(const std::string& nazwaDruzyny)
-    : nazwa(nazwaDruzyny), aktywnyIndeks(0) {
+    : nazwa(nazwaDruzyny), aktywnyIndeks(0), pozostaleOdpoczynki(MAX_ODPOCZYNKOW) {
     if (nazwa.empty()) {
         throw std::invalid_argument("Nazwa druzyny nie moze byc pusta");
     }
@@ -52,6 +52,10 @@ size_t Druzyna::getLiczbaPrzedmiotow() const {
 
 size_t Druzyna::getAktywnyIndeks() const {
     return aktywnyIndeks;
+}
+
+int Druzyna::getPozostaleOdpoczynki() const {
+    return pozostaleOdpoczynki;
 }
 
 Postac& Druzyna::getAktywnyBohater() {
@@ -107,9 +111,9 @@ void Druzyna::usunBohatera(size_t indeks) {
     if (bohaterowie.empty()) {
         aktywnyIndeks = 0;
     } else if (indeks < aktywnyIndeks) {
-        --aktywnyIndeks;   // usunieto kogos przed aktywnym - aktywny przesunal sie w lewo
+        --aktywnyIndeks;
     } else if (aktywnyIndeks >= bohaterowie.size()) {
-        aktywnyIndeks = 0; // usunieto ostatniego, ktory byl aktywny
+        aktywnyIndeks = 0;
     }
 }
 
@@ -140,6 +144,9 @@ void Druzyna::zmienNazweBohatera(size_t indeks, const std::string& nowaNazwa) {
 }
 
 Druzyna& Druzyna::operator+=(const Przedmiot& p) {
+    if (p.getIlosc() <= 0) {
+        return *this;
+    }
     for (size_t i = 0; i < ekwipunek.size(); ++i) {
         if (ekwipunek[i] == p) {
             ekwipunek[i].setIlosc(ekwipunek[i].getIlosc() + p.getIlosc());
@@ -177,12 +184,23 @@ void Druzyna::ulepszPrzedmiot(size_t indeks, int bonusLeczenia, int bonusObrazen
     if (bonusLeczenia < 0 || bonusObrazen < 0) {
         throw std::invalid_argument("Bonusy ulepszenia nie moga byc ujemne");
     }
-    if (bonusLeczenia > 0) {
-        ekwipunek[indeks].setLeczenie(ekwipunek[indeks].getLeczenie() + bonusLeczenia);
+    Przedmiot& p = ekwipunek[indeks];
+    if (p.getPoziomUlepszenia() >= Przedmiot::MAX_POZIOM_ULEPSZENIA) {
+        throw std::runtime_error("Przedmiot ma juz maksymalny poziom ulepszenia");
     }
-    if (bonusObrazen > 0) {
-        ekwipunek[indeks].setObrazenia(ekwipunek[indeks].getObrazenia() + bonusObrazen);
+    bool zmieniono = false;
+    if (bonusLeczenia > 0 && p.getLeczenie() > 0) {
+        p.setLeczenie(p.getLeczenie() + bonusLeczenia);
+        zmieniono = true;
     }
+    if (bonusObrazen > 0 && p.getObrazenia() > 0) {
+        p.setObrazenia(p.getObrazenia() + bonusObrazen);
+        zmieniono = true;
+    }
+    if (!zmieniono) {
+        throw std::runtime_error("Tego przedmiotu nie da sie ulepszyc");
+    }
+    p.podniesPoziomUlepszenia();
 }
 
 Przedmiot Druzyna::zuzyjPrzedmiot(size_t indeks) {
@@ -237,12 +255,30 @@ void Druzyna::karaZaPerswazje(int procent) {
 }
 
 void Druzyna::odpocznijWObozie() {
+    if (pozostaleOdpoczynki <= 0) {
+        throw std::runtime_error("Wykorzystano juz odpoczynek w tym etapie");
+    }
+    bool ktosRanny = false;
+    for (size_t i = 0; i < bohaterowie.size(); ++i) {
+        if (bohaterowie[i]->getHp() < bohaterowie[i]->getMaxHp()) {
+            ktosRanny = true;
+            break;
+        }
+    }
+    if (!ktosRanny) {
+        throw std::runtime_error("Cala druzyna ma juz pelne zdrowie");
+    }
     for (size_t i = 0; i < bohaterowie.size(); ++i) {
         bohaterowie[i]->ulecz(bohaterowie[i]->getMaxHp());
     }
     if (!bohaterowie.empty()) {
         aktywnyIndeks = 0;
     }
+    pozostaleOdpoczynki--;
+}
+
+void Druzyna::resetujOdpoczynki() {
+    pozostaleOdpoczynki = MAX_ODPOCZYNKOW;
 }
 
 bool Druzyna::czyKtosZyje() const {

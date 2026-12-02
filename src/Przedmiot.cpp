@@ -2,10 +2,10 @@
 #include <stdexcept>
 
 Przedmiot::Przedmiot()
-    : nazwa("Brak"), kategoria(Kategoria::MIKSTURA), leczenie(0), obrazenia(0), ilosc(0) {}
+    : nazwa("Brak"), kategoria(Kategoria::MIKSTURA), leczenie(0), obrazenia(0), ilosc(0), poziomUlepszenia(0) {}
 
 Przedmiot::Przedmiot(const std::string& n, Kategoria kat, int lecz, int obr, int il)
-    : nazwa(n), kategoria(kat), leczenie(lecz), obrazenia(obr), ilosc(il) {
+    : nazwa(n), kategoria(kat), leczenie(lecz), obrazenia(obr), ilosc(il), poziomUlepszenia(0) {
     if (nazwa.empty()) {
         throw std::invalid_argument("Nazwa przedmiotu nie moze byc pusta");
     }
@@ -38,6 +38,17 @@ int Przedmiot::getObrazenia() const {
 
 int Przedmiot::getIlosc() const {
     return ilosc;
+}
+
+int Przedmiot::getPoziomUlepszenia() const {
+    return poziomUlepszenia;
+}
+
+void Przedmiot::podniesPoziomUlepszenia() {
+    if (poziomUlepszenia >= MAX_POZIOM_ULEPSZENIA) {
+        throw std::runtime_error("Przedmiot ma juz maksymalny poziom ulepszenia");
+    }
+    ++poziomUlepszenia;
 }
 
 void Przedmiot::setIlosc(int nowaIlosc) {
@@ -78,6 +89,9 @@ std::ostream& operator<<(std::ostream& os, const Przedmiot& p) {
     }
     if (p.obrazenia > 0) {
         os << " | " << p.obrazenia << " DMG";
+    }
+    if (p.poziomUlepszenia > 0) {
+        os << " [ULEP. " << p.poziomUlepszenia << "/" << Przedmiot::MAX_POZIOM_ULEPSZENIA << "]";
     }
     os << " (x" << p.ilosc << ")";
     return os;

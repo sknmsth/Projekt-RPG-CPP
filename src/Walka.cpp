@@ -173,6 +173,12 @@ std::string Walka::akcjaUzyjPrzedmiotu(size_t indeksPrzedmiotu) {
     std::ostringstream log;
     size_t idx = druzyna.getAktywnyIndeks();
     Postac& aktywny = druzyna.getAktywnyBohater();
+
+    const Przedmiot& wybrany = druzyna.getPrzedmiot(indeksPrzedmiotu);
+    if (wybrany.getObrazenia() == 0 && wybrany.getLeczenie() > 0 && aktywny.getHp() >= aktywny.getMaxHp()) {
+        throw std::runtime_error(aktywny.getNazwa() + " ma pelne zdrowie - przedmiot nie zostal zuzyty");
+    }
+
     Przedmiot uzyty = druzyna.zuzyjPrzedmiot(indeksPrzedmiotu);
 
     log << aktywny.getNazwa() << " uzywa " << uzyty.getNazwa() << ".";

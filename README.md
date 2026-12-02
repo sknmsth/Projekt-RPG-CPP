@@ -22,7 +22,7 @@ Projekt zaliczeniowy z przedmiotu **Podstawy programowania obiektowego w C++**.
   4. **Próba przegadania pokojowo** – przy sukcesie przeciwnik poddaje się bez dalszej walki; przy porażce cała drużyna traci **10% aktualnego HP**.
 - **System LVL i EXP skalowany od % obrażeń** – doświadczenie po walce jest dzielone pomiędzy bohaterów proporcjonalnie do ich wkładu w zadane obrażenia (przy czystej perswazji dzielone równo między żywych). Awans zwiększa maksymalne HP, leczy bohatera i polimorficznie podnosi statystyki danej klasy.
 - **4 etapy fabularne (8 typów zwykłych przeciwników + 4 bossów)** – losowo generowani wrogowie skalujący się do średniego poziomu drużyny (Mroczny Las -> Stara Krypta -> Skalna Twierdza -> Siedziba Zarazy).
-- **Obóz przygotowawczy (pełny CRUD)** – dodawanie, usuwanie, zamiana, wyszukiwanie i zmiana nazw bohaterów, zarządzanie i ulepszanie ekwipunku oraz pełna regeneracja HP.
+- **Obóz przygotowawczy (pełny CRUD)** – dodawanie, usuwanie, zamiana, wyszukiwanie i zmiana nazw bohaterów, zarządzanie ekwipunkiem i jego ulepszanie (maks. 3 poziomy na przedmiot: eliksiry i jedzenie zyskują +HP, zwoje +DMG) oraz pełna regeneracja HP.
 - **Stoper speedrunowy (IGT)** – precyzyjny zegar (`std::chrono::steady_clock`) aktywny podczas walk i pauzowany na ekranach ładowania oraz w obozie.
 
 ---
@@ -115,6 +115,8 @@ classDiagram
         -int leczenie
         -int obrazenia
         -int ilosc
+        -int poziomUlepszenia
+        +MAX_POZIOM_ULEPSZENIA$ int
         +Przedmiot()
         +Przedmiot(n, kat, lecz, obr, il)
         +getNazwa() string
@@ -122,6 +124,8 @@ classDiagram
         +getLeczenie() int
         +getObrazenia() int
         +getIlosc() int
+        +getPoziomUlepszenia() int
+        +podniesPoziomUlepszenia() void
         +setIlosc(nowaIlosc) void
         +setLeczenie(noweLeczenie) void
         +setObrazenia(noweObrazenia) void
